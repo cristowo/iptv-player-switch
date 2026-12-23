@@ -137,7 +137,12 @@ public:
     const std::string& shelfId() const { return shelf.id; }
 
 private:
+    static constexpr float CHANNEL_WIDTH  = 200;
+    static constexpr float CHANNEL_HEIGHT = 168;
+
     void buildCards();
+    // Y on what was watched: out of the history and of the shelf
+    void removeCard(brls::View* card, const tsvitch::LiveM3u8& item);
     void setNear(bool near);
 
     tsvitch::discover::Shelf shelf;

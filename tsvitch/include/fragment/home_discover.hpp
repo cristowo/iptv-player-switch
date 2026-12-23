@@ -54,6 +54,7 @@ private:
     int waiting         = 0;
     uint64_t serial     = 0;
     int64_t lastBuildMs = 0;
+    unsigned historySeen = 0;  // HistoryManager::changes() of the page shown
     size_t scheduled    = 0;  // brls::delay id (0: none)
     tsvitch::discover::Inputs inputs;
     brls::Event<>::Subscription catalogSubscription, tmdbSubscription, settingsSubscription;

@@ -19,7 +19,7 @@ HistoryManager* HistoryManager::get() {
 /// A series itself is not watched: its episodes go to the history
 static bool isSeriesPage(const tsvitch::LiveM3u8& item) { return item.url.rfind("xtream-series://", 0) == 0; }
 
-void HistoryManager::add(const tsvitch::LiveM3u8& channel) {
+void HistoryManager::add(const tsvitch::LiveM3u8& channel, bool background) {
     if (isSeriesPage(channel)) return;
     // The same video only once; ids repeat across channels, movies and episodes, urls do not
     ring_.erase(
@@ -29,7 +29,7 @@ void HistoryManager::add(const tsvitch::LiveM3u8& channel) {
     ring_.push_front(channel);
     // Mantieni solo MAX_ITEMS elementi
     while (ring_.size() > MAX_ITEMS) ring_.pop_back();
-    save();
+    save(background);
 }
 
 std::deque<tsvitch::LiveM3u8> HistoryManager::recent(std::size_t limit) const {
@@ -37,15 +37,15 @@ std::deque<tsvitch::LiveM3u8> HistoryManager::recent(std::size_t limit) const {
 }
 
 void HistoryManager::clearByType(int type) {
-    ring_.erase(std::remove_if(ring_.begin(), ring_.end(),
-                               [type](const tsvitch::LiveM3u8& c) { return c.type == type; }),
-                ring_.end());
-    save();
+    removeIf([type](const tsvitch::LiveM3u8& c) { return c.type == type; });
 }
 
 void HistoryManager::remove(const std::string& url) {
-    ring_.erase(std::remove_if(ring_.begin(), ring_.end(), [&](const tsvitch::LiveM3u8& c) { return c.url == url; }),
-                ring_.end());
+    removeIf([&url](const tsvitch::LiveM3u8& c) { return c.url == url; });
+}
+
+void HistoryManager::removeIf(const std::function<bool(const tsvitch::LiveM3u8&)>& match) {
+    ring_.erase(std::remove_if(ring_.begin(), ring_.end(), match), ring_.end());
     save();
 }
 
@@ -54,9 +54,10 @@ void HistoryManager::clearAll() {
     save();
 }
 
-void HistoryManager::save() const {
+void HistoryManager::save(bool background) const {
+    changeCount++;
     json j = ring_;
-    tsvitch::writeFileAtomic(file_, j.dump(2));
+    tsvitch::writeFileInOrder(file_.string(), j.dump(2), background);
 }
 
 void HistoryManager::load() {

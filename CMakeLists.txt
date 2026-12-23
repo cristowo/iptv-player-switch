@@ -120,7 +120,7 @@ set(VERSION_REVISION "0")
 if (NOT VERSION_BUILD)
     set(VERSION_BUILD "0")
 endif ()
-set(PROJECT_AUTHOR "muratgokce")
+set(PROJECT_AUTHOR "cristowo, muratgokce")
 # Name shown to the user, and the name of the .nro, the log and the data folder
 set(APP_TITLE "IPTV Player")
 set(APP_FILE_NAME "iptv-player")

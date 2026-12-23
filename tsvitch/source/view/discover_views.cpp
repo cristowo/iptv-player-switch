@@ -8,6 +8,7 @@
 #include <borealis/core/touch/tap_gesture.hpp>
 
 #include "core/FavoriteManager.hpp"
+#include "core/HistoryManager.hpp"
 #include "utils/image_helper.hpp"
 #include "view/video_card.hpp"
 
@@ -370,6 +371,7 @@ DiscoverShelfView::DiscoverShelfView(tsvitch::discover::Shelf shelf, OpenItem op
 
     float height = this->shelf.kind == tsvitch::discover::Shelf::POSTERS  ? (compact ? 206 : 292)
                    : this->shelf.kind == tsvitch::discover::Shelf::GENRES ? GenreTile::HEIGHT + 12
+                   : this->shelf.kind == tsvitch::discover::Shelf::CHANNELS ? CHANNEL_HEIGHT + 12
                                                                           : CoverCard::HEIGHT + 12;
     scroller = new brls::HScrollingFrame();
     scroller->setHeight(height);
@@ -389,16 +391,24 @@ DiscoverShelfView::~DiscoverShelfView() { *alive = false; }
 void DiscoverShelfView::buildCards() {
     if (built) return;
     built = true;
-    if (shelf.kind == tsvitch::discover::Shelf::POSTERS) {
+    bool channels = shelf.kind == tsvitch::discover::Shelf::CHANNELS;
+    if (channels || shelf.kind == tsvitch::discover::Shelf::POSTERS) {
         for (size_t i = 0; i < shelf.items.size(); i++) {
-            auto* card = RecyclingGridItemLiveVideoCard::createPoster();
-            card->setWidth(compact ? 90 : 146);
+            auto* card = channels ? RecyclingGridItemLiveVideoCard::create()
+                                  : RecyclingGridItemLiveVideoCard::createPoster();
             card->setMarginRight(compact ? 12 : 16);
-            card->setPosterHeight(compact ? 135 : 219);
+            if (channels) {
+                card->setWidth(CHANNEL_WIDTH);
+                card->setHeight(CHANNEL_HEIGHT);
+            } else {
+                card->setWidth(compact ? 90 : 146);
+                card->setPosterHeight(compact ? 135 : 219);
+            }
             // The card shows the name without the provider's tags; the detail screen gets the item as it is
             auto shown  = shelf.items[i];
-            shown.title = tsvitch::discover::cleanTitle(shown.title);
+            if (!channels) shown.title = tsvitch::discover::cleanTitle(shown.title);
             card->setChannel(shown, false, false);
+            if (i < shelf.videos.size() && shelf.videos[i].type == 2) card->setEpisode(shelf.videos[i]);
             auto item = shelf.items[i];
             auto open = openItem;
             card->registerClickAction([item, open](brls::View*) {
@@ -406,6 +416,11 @@ void DiscoverShelfView::buildCards() {
                 return true;
             });
             registerFavoriteAction(card, this, item);
+            if (channels || !shelf.videos.empty())
+                card->registerAction("tsvitch/history/remove"_i18n, brls::BUTTON_Y, [this, card, item](brls::View*) {
+                    this->removeCard(card, item);
+                    return true;
+                });
             row->addView(card);
         }
     } else {
@@ -461,11 +476,44 @@ brls::View* DiscoverShelfView::getDefaultFocus() {
     return brls::Box::getDefaultFocus();
 }
 
+void DiscoverShelfView::removeCard(brls::View* card, const tsvitch::LiveM3u8& item) {
+    // The focus goes to the card after it, else to the one before it, else to another shelf
+    brls::View* next = nullptr;
+    bool passed      = false;
+    for (auto* child : row->getChildren()) {
+        if (child == card)
+            passed = true;
+        else if (child->getVisibility() == brls::Visibility::VISIBLE) {
+            next = child;
+            if (passed) break;
+        }
+    }
+    bool last = !next;
+    for (auto direction : {brls::FocusDirection::DOWN, brls::FocusDirection::UP})
+        if (!next) next = this->getParent()->getNextFocus(direction, this);
+    if (!next) return;
+    // Every episode of a series: another one would bring it back
+    HistoryManager::get()->removeIf([&item](const tsvitch::LiveM3u8& video) {
+        return video.url == item.url || (video.type == 2 && FavoriteManager::target(video).url == item.url);
+    });
+    // Hidden, not deleted: this runs inside an action of the card. The next build of the page drops it. Before the
+    // focus moves, so the page scrolls to where the next card ends up
+    card->setVisibility(brls::Visibility::GONE);
+    if (last) this->setVisibility(brls::Visibility::GONE);
+    brls::Application::giveFocus(next);
+    brls::Application::notify("tsvitch/history/removed"_i18n);
+}
+
 void DiscoverShelfView::refreshCards() {
     if (!row) return;
+    // Another episode may have been played since
+    tsvitch::discover::Shelf now;
+    if (!shelf.videos.empty()) now = tsvitch::discover::continueWatching();
     for (auto* child : row->getChildren()) {
         auto* card = dynamic_cast<RecyclingGridItemLiveVideoCard*>(child);
         if (!card) continue;
+        for (size_t i = 0; i < now.items.size(); i++)
+            if (now.videos[i].type == 2 && now.items[i].url == card->getChannel().url) card->setEpisode(now.videos[i]);
         card->showWatchState();
         card->setFavoriteIcon(FavoriteManager::get()->isFavorite(card->getChannel()));
     }

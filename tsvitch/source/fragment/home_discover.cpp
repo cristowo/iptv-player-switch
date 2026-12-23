@@ -1,5 +1,6 @@
 #include "fragment/home_discover.hpp"
 
+#include <algorithm>
 #include <chrono>
 
 #include <borealis/core/application.hpp>
@@ -9,6 +10,7 @@
 
 #include "api/tmdb.hpp"
 #include "core/Catalog.hpp"
+#include "core/HistoryManager.hpp"
 #include "utils/activity_helper.hpp"
 #include "utils/config_helper.hpp"
 #include "view/discover_views.hpp"
@@ -71,6 +73,8 @@ void HomeDiscover::onShow() {
     Catalog::instance().ensureLoaded();
     tsvitch::TmdbService::instance().refresh();
     this->updateStatus();
+    // Something was watched from another tab
+    if (historySeen != HistoryManager::get()->changes()) dirty = true;
     // Scrolling through the sidebar shows and hides the tab quickly: the page is built once the tab stays
     if (dirty || content->getChildren().empty()) this->schedule(250);
 }
@@ -234,6 +238,7 @@ void HomeDiscover::rebuild() {
     auto started = steadyMs();
     auto page    = tsvitch::discover::build(inputs);
     lastBuildMs  = steadyMs();
+    historySeen  = HistoryManager::get()->changes();
     dirty        = false;
     dirtySoon    = false;
 
@@ -272,9 +277,20 @@ void HomeDiscover::rebuild() {
 
 void HomeDiscover::openItem(const tsvitch::LiveM3u8& item) {
     auto isAlive = alive;
-    Intent::openXtreamDetail(item, [this, isAlive]() {
+    auto onClose = [this, isAlive]() {
         if (*isAlive) this->refreshCards();
-    });
+    };
+    if (item.type != 0) {
+        Intent::openXtreamDetail(item, onClose);
+        return;
+    }
+    // A recent channel: Up and Down go through the others of the shelf
+    auto channels = tsvitch::discover::recentChannels().items;
+    auto it       = std::find_if(channels.begin(), channels.end(), [&item](const auto& c) { return c.url == item.url; });
+    if (it == channels.end()) it = channels.insert(channels.begin(), item);
+    size_t index = it - channels.begin();
+    HistoryManager::get()->add(item);
+    Intent::openLive(channels, index, onClose);
 }
 
 void HomeDiscover::openCollection(const tsvitch::discover::Collection& collection) {

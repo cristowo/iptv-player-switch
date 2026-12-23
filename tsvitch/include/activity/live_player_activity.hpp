@@ -89,6 +89,7 @@ protected:
 
     bool seriesPlaylist     = false;
     size_t nextEpisodeDelay = 0;
+    size_t recentDelay      = 0;
     // For the video that plays: the next episode was offered, where its credits start (-1: not known yet),
     // it was marked watched while playing
     bool nextOffered   = false;

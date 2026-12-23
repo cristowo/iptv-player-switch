@@ -353,6 +353,11 @@ void LiveActivity::switchTo(size_t index) {
     if (liveData.type == 2 && !ProgramConfig::instance().isAdultCategory(liveData.groupTitle))
         HistoryManager::get()->add(liveData);
 
+    // A channel goes there once it was on for a while, not every one passed on the way
+    brls::cancelDelay(recentDelay);
+    if (liveData.type == 0 && !ProgramConfig::instance().isAdultCategory(liveData.groupTitle))
+        recentDelay = brls::delay(10000, [this]() { HistoryManager::get()->add(liveData, true); });
+
     this->getAdUrlFromServer([&](const std::string& adUrl) {
         brls::Logger::debug("LiveActivity: adUrl: {}", adUrl);
         if (!adUrl.empty()) {
@@ -587,6 +592,7 @@ LiveActivity::~LiveActivity() {
     
     this->savePlaybackPosition();
     brls::cancelDelay(nextEpisodeDelay);
+    brls::cancelDelay(recentDelay);
     *alive = false;
     brls::cancelDelay(epgDelay);
 

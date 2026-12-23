@@ -121,9 +121,10 @@ public:
     uint32_t genres = 0;      // genre bits (utils/genres.hpp): series from the provider's list, 0 = unknown
     bool adult      = false;  // the provider marks the movie as adult content
     std::string seriesId;     // episodes: the series they belong to (finds it again from the history)
+    bool lastEpisode = false;  // the series had no episode after this one
 };
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(LiveM3u8, id, chno, title, logo, groupTitle, url, type, rating, added,
-                                                year, tmdb, genres, adult, seriesId)
+                                                year, tmdb, genres, adult, seriesId, lastEpisode)
 
 typedef std::vector<LiveM3u8> LiveM3u8ListResult;
 

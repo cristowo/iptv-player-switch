@@ -42,7 +42,7 @@
         <brls:Label
                 marginLeft="20"
                 marginBottom="@style/tsvitch/margin/20"
-                text="muratgokce"/>
+                text="@i18n/tsvitch/setting/about/developer"/>
         <brls:Header
                 title="@i18n/tsvitch/setting/about/credits_header"
                 marginBottom="@style/tsvitch/margin/20"/>

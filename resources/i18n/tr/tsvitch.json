@@ -161,8 +161,9 @@
       "sponsors_header": "Destekçiler",
       "sponsor_qr": "Destekçi ol",
       "developer_header": "Geliştirici",
+      "developer": "Sürüm 2.0 (yeni tasarım, hız, kararlılık, İzlemeye devam et ve küçük TV): cristowo, Claude (Claude Code) ile birlikte yapıldı.",
       "credits_header": "Temel aldığı projeler",
-      "credits": "giovannimirulla'nın TsVitch uygulaması, ratk'ın Xtream film/dizi desteği, xfangfang'ın wiliwili uygulaması ve borealis arayüz kitaplığı.",
+      "credits": "muratgokce'nin (murat303) IPTV Player uygulaması, giovannimirulla'nın TsVitch uygulaması, ratk'ın Xtream film/dizi desteği, xfangfang'ın wiliwili uygulaması ve borealis arayüz kitaplığı.",
       "license_header": "Lisans",
       "license": "GPL-3.0: özgür yazılımdır ve hiçbir garanti verilmez. Kaynak kodu: github.com/cristowo/iptv-player-switch",
       "data_header": "Veriler",
@@ -787,6 +788,8 @@
   "discover": {
     "shelf": {
       "hero": "Haftanın yapımı",
+      "continue": "İzlemeye devam et",
+      "channels": "Son izlenen kanallar",
       "trending": "Bu hafta trend",
       "for_you": "Senin için",
       "because": "{} izlediğin için",

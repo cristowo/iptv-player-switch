@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0 (not released yet) - stage 2: simpler home, black theme
+## 2.0.0 - 2026-12-23: simpler home, black theme
 
 ### Home
 - The app opens in the list, without the screen with three cards before it. The chips Live TV, Movies and Series
@@ -13,6 +13,9 @@
 - The focus goes to the new cards when the focused one goes away. It used to stay in the top left corner.
 - The side menu shows the name of each tab. B goes to it from a list, and asks to exit from there.
 - Sort moved from L to ZL.
+- Discover starts with "Continue watching" (movies left in the middle, and series with the episode watched last) and
+  "Recent channels". Y takes a card out of them. Both can be hidden in Settings > Discover.
+- A channel reached with L, R, Up or Down goes to the history after 10 seconds on it.
 - X adds and removes favorites in Discover too, also on its big picture.
 - A card shows its heart as soon as the favorite is changed in the detail screen.
 
@@ -35,14 +38,15 @@
 
 ### Settings
 - Settings > Image: the pictures on the SD card can be turned off, which also deletes them.
+- Settings > About: who made version 2.0, and the original IPTV Player among the projects it is based on.
 
 ### Fixed
 - The update notice (still off in the builds, `DISABLE_UPDATE_CHECK`) looks at the releases of this repository, compares the numbers in order (2.0.0 is newer than 1.4.0)
   and no longer closes the app when a release has a short name like "v2.0".
-- The app closed when the first picture was loaded on the Switch (only in builds of stage 1).
+- The app closed when the first picture was loaded on the Switch (only in test builds of 2.0.0).
 - The deko3d version cleared the screen with the colour of the dialogs (`patches/borealis-clear-color.patch`).
 
-## 2.0.0 (not released yet) - stage 1: speed, memory and stability
+## 2.0.0 - 2026-12-23: speed, memory and stability
 
 Numbers: desktop build against a simulated provider (`tests/provider/mock.py`), before -> after.
 

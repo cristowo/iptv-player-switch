@@ -763,6 +763,7 @@ void XtreamDetailActivity::playEpisode(size_t seasonIndex, size_t episodeIndex) 
             playlist.back().seriesId = item.id;
         }
     }
+    playlist.back().lastEpisode = true;
     if (!ProgramConfig::instance().isAdultCategory(item.groupTitle)) HistoryManager::get()->add(playlist[start]);
 
     auto alive = this->alive;

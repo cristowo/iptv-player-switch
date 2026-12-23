@@ -499,6 +499,8 @@ std::vector<std::string> hiddenShelves() {
 const std::vector<std::pair<std::string, std::string>>& shelfList() {
     static const std::vector<std::pair<std::string, std::string>> list = {
         {"hero", "tsvitch/discover/shelf/hero"},
+        {"continue", "tsvitch/discover/shelf/continue"},
+        {"channels", "tsvitch/discover/shelf/channels"},
         {"trending", "tsvitch/discover/shelf/trending"},
         {"for_you", "tsvitch/discover/shelf/for_you"},
         {"because", "tsvitch/discover/shelf/because_setting"},
@@ -636,6 +638,48 @@ std::vector<Seed> seeds(size_t max) {
     return out;
 }
 
+Shelf continueWatching() {
+    Shelf shelf;
+    shelf.id    = "continue";
+    shelf.title = "tsvitch/discover/shelf/continue"_i18n;
+    std::unordered_set<std::string> seen;
+    for (const auto& video : HistoryManager::get()->recent(100)) {
+        if (shelf.items.size() >= SHELF_SIZE) break;
+        if (video.type == 0) continue;
+        int64_t position = 0, duration = 0;
+        bool started = PlaybackPositionManager::getProgress(video.url, position, duration);
+        const LiveM3u8* item = &video;
+        if (video.type == 1) {
+            // Also a watched movie that is played again; not the one that only misses its credits
+            if (!started || position >= duration * WatchedManager::THRESHOLD) continue;
+        } else {
+            // The episode watched last speaks for its series; finished only when none comes after it
+            item = Catalog::instance().seriesOf(video);
+            if (!item || !seen.insert(item->url).second) continue;
+            if (video.lastEpisode && WatchedManager::isWatched(video.url) &&
+                (!started || position >= duration * WatchedManager::THRESHOLD))
+                continue;
+        }
+        if (ProgramConfig::instance().isCategoryLocked(item->groupTitle)) continue;
+        shelf.items.push_back(*item);
+        shelf.videos.push_back(video);
+    }
+    return shelf;
+}
+
+Shelf recentChannels() {
+    Shelf shelf;
+    shelf.id    = "channels";
+    shelf.title = "tsvitch/discover/shelf/channels"_i18n;
+    shelf.kind  = Shelf::CHANNELS;
+    for (const auto& channel : HistoryManager::get()->recent(100)) {
+        if (shelf.items.size() >= SHELF_SIZE) break;
+        if (channel.type == 0 && !ProgramConfig::instance().isCategoryLocked(channel.groupTitle))
+            shelf.items.push_back(channel);
+    }
+    return shelf;
+}
+
 Page build(const Inputs& in) {
     Page page;
     auto hidden     = hiddenShelves();
@@ -697,6 +741,11 @@ Page build(const Inputs& in) {
                     page.hero.backdrop = backdropUrl(*best);
                 }
             }
+        }
+
+        for (auto* recent : {&continueWatching, &recentChannels}) {
+            Shelf shelf = recent();
+            if (show(shelf.id.c_str()) && !shelf.items.empty()) page.shelves.push_back(std::move(shelf));
         }
 
         if (show("trending") && !trending.empty())

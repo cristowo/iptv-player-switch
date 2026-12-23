@@ -161,8 +161,9 @@
       "sponsors_header": "Sponsors",
       "sponsor_qr": "Become a Sponsor",
       "developer_header": "Developer",
+      "developer": "Version 2.0 (new design, speed, stability, Continue watching and the little TV): cristowo, made together with Claude (Claude Code).",
       "credits_header": "Based on",
-      "credits": "TsVitch by giovannimirulla, Xtream movies/series support by ratk, wiliwili by xfangfang and the borealis UI library.",
+      "credits": "IPTV Player by muratgokce (murat303), TsVitch by giovannimirulla, Xtream movies/series support by ratk, wiliwili by xfangfang and the borealis UI library.",
       "license_header": "License",
       "license": "GPL-3.0: free software, provided without any warranty. Source code: github.com/cristowo/iptv-player-switch",
       "data_header": "Data",
@@ -787,6 +788,8 @@
   "discover": {
     "shelf": {
       "hero": "Title of the week",
+      "continue": "Continue watching",
+      "channels": "Recent channels",
       "trending": "Trending this week",
       "for_you": "For you",
       "because": "Because you watched {}",

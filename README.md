@@ -1,22 +1,56 @@
 <p align="center">
-  <img src="resources/icon/icon.png" alt="IPTV Player" width="128" height="128"/>
+  <img src="resources/icon/icon.png" alt="The little TV of IPTV Player" width="128" height="128"/>
 </p>
 <h1 align="center">IPTV Player</h1>
-<p align="center">Live TV, movies and series from your own IPTV subscription, on a Nintendo Switch running homebrew.</p>
+<p align="center"><b>Your TV, your movies and your series, on your Nintendo Switch.</b><br/>
+With the controls you expect, a memory of where you were, and a little TV that keeps you company.</p>
 
 <p align="center">
-  <img src="docs/screenshots/discover.jpg" width="49%" alt="Discover"/>
-  <img src="docs/screenshots/live-player.jpg" width="49%" alt="Live TV with the programme guide"/>
+  <a href="https://github.com/cristowo/iptv-player-switch/releases/latest"><b>Download</b></a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="#controls">Controls</a> ·
+  <a href="#español">Español</a> ·
+  <a href="#türkçe">Türkçe</a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/tour.gif" width="80%" alt="The lists load, the channel changes with a burst of static, and Discover goes on where you were"/>
 </p>
 
 IPTV Player plays the channels, movies and series of an IPTV service that you already have. It works with
 **Xtream Codes API** accounts and **M3U / M3U8** playlists. It does not come with any channels, playlists or accounts.
 
+### On a real Switch
+
+<p align="center">
+  <img src="docs/screenshots/switch-series.jpg" width="32%" alt="The series list on a Switch"/>
+  <img src="docs/screenshots/switch-detail.jpg" width="32%" alt="The detail screen of a series on a Switch"/>
+  <img src="docs/screenshots/switch-player.jpg" width="32%" alt="The player on a Switch"/>
+</p>
+
+## What we did in 2.0
+
+This version started with a simple wish: turn on the console, press a button, watch. So we went through the app
+screen by screen, on a real Switch, and kept what helped with that.
+
+- **It goes on where you were.** Discover opens with *Continue watching* and *Recent channels*: the movie left in the
+  middle, the next episode, the channel of last night. The position is saved every half minute, even if the battery dies.
+- **One home, no detours.** Live TV, Movies and Series are three chips (L and R), and one search can look in all of them.
+- **It got a face.** The little TV with antennas looks for the signal while a list loads, sleeps in the empty tabs and
+  gets dizzy when a channel fails. Changing the channel shows its number and a burst of static, like the TV at grandma's.
+- **Black, orange and yellow.** Dark background, orange for what is chosen, yellow for where you are.
+- **Lighter and faster.** In our desktop test with 3000 simulated channels, a long scroll went from 1105 MB to 403 MB of
+  memory, and the pictures you have already seen come from the SD card.
+- **Harder to break.** A channel that the server cuts is opened again by itself, and a power cut no longer leaves
+  half a settings file.
+
+The whole list is in the [changelog](CHANGELOG.md).
+
 ## Features
 
 - **Live TV:** categories, channel logos, favorites, a now / next programme guide in the player, L / R or ↑ / ↓ to change the channel.
 - **Movies and series:** poster grids with ratings and years, watched marks and progress bars, sorting (recently added, rating, name, year), search, and detail pages with the plot, cast, backdrop and a resume button.
-- **Discover:** a tab with the title of the week, this week's trending titles, recommendations
+- **Discover** (Xtream accounts): a tab with what you left in the middle, your last channels, the title of the week, this week's trending titles, recommendations
   after what you watched, new movies and series, genre tiles, collections (box office hits, all-time classics, based on
   books, mind twists...), studios and platforms, world cinema, award winners (Oscar, Cannes, Venice, Berlin, Emmy),
   decades and film series. It shows only what your provider's lists have; shelves can be hidden in the settings.
@@ -52,64 +86,26 @@ Trailers come from YouTube only when you press Trailer: YouTube gets the id of t
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/home.jpg" alt="Home"/><br/>Home</td>
+    <td><img src="docs/screenshots/discover.jpg" alt="Continue watching and recent channels"/><br/>Continue watching and recent channels</td>
+    <td><img src="docs/screenshots/channel-change.jpg" alt="Changing the channel"/><br/>Changing the channel</td>
+  </tr>
+  <tr>
     <td><img src="docs/screenshots/live-tv.jpg" alt="Live TV"/><br/>Live TV</td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/discover.jpg" alt="Discover"/><br/>Discover</td>
-    <td><img src="docs/screenshots/discover-genres.jpg" alt="Genres and collections"/><br/>Genres and collections</td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/collection.jpg" alt="A collection"/><br/>A collection</td>
-    <td><img src="docs/screenshots/genres.jpg" alt="Genres in the movie list"/><br/>Genres in the movie list</td>
-  </tr>
-  <tr>
     <td><img src="docs/screenshots/movies.jpg" alt="Movies"/><br/>Movies</td>
+  </tr>
+  <tr>
     <td><img src="docs/screenshots/movie-detail.jpg" alt="Movie details"/><br/>Movie details</td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/movie-detail-tmdb.jpg" alt="Rating and similar titles from TMDB"/><br/>Rating and similar titles from TMDB</td>
-    <td><img src="docs/screenshots/settings-discover.jpg" alt="Discover settings"/><br/>Discover settings</td>
-  </tr>
-  <tr>
     <td><img src="docs/screenshots/series-detail.jpg" alt="Seasons and episodes"/><br/>Seasons and episodes</td>
-    <td><img src="docs/screenshots/player.jpg" alt="Player"/><br/>Player</td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/trailer-button.jpg" alt="The Trailer button"/><br/>The Trailer button</td>
-    <td><img src="docs/screenshots/trailer.jpg" alt="A trailer from YouTube in the player"/><br/>A trailer from YouTube in the player</td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/player-settings.jpg" alt="Playback speed, audio and subtitles"/><br/>Playback speed, audio and subtitles</td>
-    <td><img src="docs/screenshots/live-player.jpg" alt="Live TV with the programme guide"/><br/>Live TV with the programme guide</td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/next-episode.jpg" alt="Next episode"/><br/>Next episode</td>
-    <td><img src="docs/screenshots/search.jpg" alt="Search"/><br/>Search</td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/favorites.jpg" alt="Favorites"/><br/>Favorites</td>
-    <td><img src="docs/screenshots/downloads.jpg" alt="Downloads"/><br/>Downloads</td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/history.jpg" alt="History"/><br/>History</td>
-    <td><img src="docs/screenshots/settings.jpg" alt="IPTV settings"/><br/>IPTV settings</td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/account.jpg" alt="Account info"/><br/>Account info</td>
-    <td><img src="docs/screenshots/about.jpg" alt="About"/><br/>About</td>
+    <td><img src="docs/screenshots/little-tv.jpg" alt="The little TV sleeps while there are no favorites"/><br/>The little TV, asleep</td>
+    <td><img src="docs/screenshots/about.jpg" alt="Credits"/><br/>Credits</td>
   </tr>
 </table>
 
-The screenshots show the open movies of the Blender Foundation: *Big Buck Bunny*, *Sintel*, *Tears of Steel*,
-*Spring*, *Cosmos Laundromat*, *Sprite Fright*, *Elephants Dream*, *Charge* and *Caminandes*
-(© Blender Foundation / Blender Studio, [studio.blender.org](https://studio.blender.org), licensed
-[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/);
-posters from Wikimedia Commons, resized, and the Caminandes cover made from an episode picture). The trailer pictures
-play *Sintel* from the Blender Foundation's YouTube channel.
-The channel names and logos are made up, and the ratings are sample values. The Discover pictures add the made-up
-titles of an earlier showcase, and their TMDB data (genres, votes, similar titles) is made up too. The top of the
-Discover tab shows a frame of *Sintel*.
+These pictures and the animation come from the desktop build, with made-up channels, titles and posters drawn for this
+page. The three photos of the Switch show the service of one of its users: the titles, posters and pictures in them
+belong to their owners and are not part of IPTV Player.
 
 ## Installation
 
@@ -172,15 +168,22 @@ changes of `patches/` to the borealis submodule first.
 The Discover tab and the genres need a [TMDB API key](https://developer.themoviedb.org/docs/getting-started):
 set `TMDB_API_KEY` for the build script (`docker run -e TMDB_API_KEY=...`). Without it they show only what the
 provider's lists tell. A key in `/switch/iptv-player/tmdb_key.txt` is used instead of the built-in one.
+The releases of this page are built without a key: put yours in that file (it is free).
 
 Only the Nintendo Switch version is maintained. The files for the other platforms come from TsVitch and are not tested.
 
 ## Credits
 
-This is a modified version of **[IPTV Player](https://github.com/murat303/iptv-player)** by murat303, which is a
-modified version of **[TsVitch](https://github.com/giovannimirulla/TsVitch)** by giovannimirulla,
-with the Xtream movies and series support of **[ratk](https://github.com/ratk/TsVitch)**. TsVitch is based on
-**[wiliwili](https://github.com/xfangfang/wiliwili)** by xfangfang.
+Version 2.0 is by **[cristowo](https://github.com/cristowo)**, made together with **Claude** (Anthropic's
+[Claude Code](https://claude.com/claude-code)): the ideas, the decisions and the tests on the console on one side of the
+sofa, the code on the other.
+
+It stands on the work of others, and we are grateful for it:
+
+- **[IPTV Player](https://github.com/murat303/iptv-player)** by murat303 (muratgokce), the version this one starts from.
+- **[TsVitch](https://github.com/giovannimirulla/TsVitch)** by giovannimirulla, the app that one is based on,
+  with the Xtream movies and series support of **[ratk](https://github.com/ratk/TsVitch)**.
+- **[wiliwili](https://github.com/xfangfang/wiliwili)** by xfangfang, the base of TsVitch.
 
 It is built with [borealis](https://github.com/xfangfang/borealis), [mpv](https://mpv.io),
 [FFmpeg](https://ffmpeg.org), [libass](https://github.com/libass/libass), [cpr](https://github.com/libcpr/cpr),
@@ -190,7 +193,7 @@ Movie and series data for the Discover tab: [TMDB](https://www.themoviedb.org). 
 not endorsed or certified by TMDB. Trailers are found on YouTube the way [YTB Player](https://github.com/murat303/ytb-player)
 does, a modified version of [Switch-NewPipe](https://github.com/mirusu400/switch-newpipe) by mirusu400. The award winners come from [Wikidata](https://www.wikidata.org) (CC0).
 
-The changes of IPTV Player (2026, muratgokce) are listed in the [changelog](CHANGELOG.md).
+The changes of IPTV Player (2026: muratgokce up to 1.3.1, cristowo from 2.0.0) are listed in the [changelog](CHANGELOG.md).
 
 ## License
 
@@ -203,6 +206,21 @@ IPTV Player is only a player. It does not provide, host or link to any content. 
 content that you are allowed to watch. IPTV Player is not affiliated with Nintendo or with any IPTV provider.
 
 ---
+
+## Español
+
+IPTV Player reproduce en tu Nintendo Switch (homebrew) los canales, películas y series del servicio de IPTV que ya
+tienes. Funciona con cuentas Xtream Codes y con listas M3U / M3U8. No trae canales, listas ni cuentas.
+
+**Qué trae la 2.0:** "Continue watching" y "Recent channels" para seguir donde ibas, un solo inicio con TV, películas y
+series, búsqueda en todas las listas, cambio de canal con estática como en las teles antiguas, una pequeña tele con
+antenas que te acompaña, tema negro con naranjo y amarillo, menos memoria y reconexión automática de los canales.
+
+**Instalación:** descarga `iptv-player.nro` de la [última versión](https://github.com/cristowo/iptv-player-switch/releases/latest),
+cópialo en la SD en `/switch/iptv-player/` y ábrelo desde el menú homebrew o Sphaira. Después entra en
+Settings → IPTV y elige Xtream Codes o M3U8. La interfaz todavía no está en español.
+
+**Privacidad:** sin analíticas, anuncios ni registro. Los datos de tu cuenta se guardan solo en tu SD y se envían solo a tu proveedor.
 
 ## Türkçe
 

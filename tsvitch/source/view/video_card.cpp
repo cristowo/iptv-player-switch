@@ -24,6 +24,7 @@ RecyclingGridItemLiveVideoCard::~RecyclingGridItemLiveVideoCard() { ImageHelper:
 
 void RecyclingGridItemLiveVideoCard::setChannel(tsvitch::LiveM3u8 liveData, bool showGroup, bool loadPicture) {
     this->liveData = liveData;
+    this->episodeUrl.clear();
     this->labelTitle->setIsWrapping(posterLayout);
     this->labelTitle->setText(liveData.title);
     this->pictureLoaded = false;
@@ -50,6 +51,16 @@ void RecyclingGridItemLiveVideoCard::setChannel(tsvitch::LiveM3u8 liveData, bool
     this->showWatchState();
 }
 
+void RecyclingGridItemLiveVideoCard::setEpisode(const tsvitch::LiveM3u8& episode) {
+    this->episodeUrl = episode.url;
+    // The season is the number at the end of its name ("Season 2")
+    const std::string& season = episode.groupTitle;
+    std::string number        = season.substr(season.find_last_not_of("0123456789") + 1);
+    std::string text          = number.empty() ? "" : "S" + number + " ";
+    this->labelChno->setText(episode.chno.empty() ? episode.title : text + "E" + episode.chno);
+    this->showWatchState();
+}
+
 void RecyclingGridItemLiveVideoCard::loadPicture() {
     if (pictureLoaded) return;
     pictureLoaded = true;
@@ -67,12 +78,14 @@ void RecyclingGridItemLiveVideoCard::setPosterHeight(float height) { this->boxPi
 void RecyclingGridItemLiveVideoCard::showWatchState() {
     // Channels and series cards have neither (a series card stands for all of its episodes)
     bool video       = liveData.type != 0;
-    bool watched     = video && tsvitch::WatchedManager::isWatched(liveData.url);
+    const auto& url  = episodeUrl.empty() ? liveData.url : episodeUrl;
+    bool watched     = video && tsvitch::WatchedManager::isWatched(url);
     int64_t position = 0, duration = 0;
-    bool started = video && tsvitch::PlaybackPositionManager::getProgress(liveData.url, position, duration) &&
+    bool started = video && tsvitch::PlaybackPositionManager::getProgress(url, position, duration) &&
                    duration > 0;
     float part = started ? static_cast<float>(position) / duration : watched ? 1.0f : -1.0f;
-    svgWatched->setVisibility(watched ? brls::Visibility::VISIBLE : brls::Visibility::GONE);
+    // The check would say that the whole series was watched
+    svgWatched->setVisibility(watched && episodeUrl.empty() ? brls::Visibility::VISIBLE : brls::Visibility::GONE);
     if (part >= 0) progressLine->setProgress(part);
     progressLine->setVisibility(part >= 0 ? brls::Visibility::VISIBLE : brls::Visibility::GONE);
 }

@@ -27,11 +27,12 @@ struct Collection {
 };
 
 struct Shelf {
-    enum Kind { POSTERS, GENRES, COVERS };
+    enum Kind { POSTERS, GENRES, COVERS, CHANNELS };
     std::string id;  // stable id, also for the setting that hides shelves
     std::string title;
     Kind kind = POSTERS;
-    std::vector<LiveM3u8> items;          // POSTERS
+    std::vector<LiveM3u8> items;          // POSTERS, CHANNELS
+    std::vector<LiveM3u8> videos;         // "continue": what was played of each item (the movie or an episode)
     std::vector<Collection> collections;  // GENRES, COVERS
 };
 
@@ -64,6 +65,12 @@ struct Page {
 
 /// Titles from the history and the favourites, newest first, that have a TMDB id (at most max)
 std::vector<Seed> seeds(size_t max);
+
+/// What was left in the middle, newest first: movies, and series with the episode watched last
+Shelf continueWatching();
+
+/// The channels watched last, newest first
+Shelf recentChannels();
 
 /// Every shelf: its id and the i18n key of its name (the settings list them)
 const std::vector<std::pair<std::string, std::string>>& shelfList();

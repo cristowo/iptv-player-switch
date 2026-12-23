@@ -2,7 +2,12 @@
 
 #include <filesystem>
 #include <fstream>
+#include <map>
+#include <mutex>
 #include <string>
+
+#include <borealis/core/logger.hpp>
+#include <borealis/core/thread.hpp>
 
 namespace tsvitch {
 
@@ -24,6 +29,27 @@ inline bool writeFileAtomic(const std::filesystem::path& path, const std::string
     std::filesystem::remove(path, ec);
     std::filesystem::rename(temp, path, ec);
     return !ec;
+}
+
+/// writeFileAtomic for a file that is saved often, also while a video plays: background leaves the UI thread free.
+/// An older text never replaces a newer one. UI thread only.
+inline void writeFileInOrder(const std::string& path, std::string text, bool background) {
+    static std::mutex lock;
+    static std::map<std::string, unsigned> newest;
+    unsigned turn;
+    {
+        std::lock_guard<std::mutex> guard(lock);
+        turn = ++newest[path];
+    }
+    auto write = [path, text = std::move(text), turn]() {
+        std::lock_guard<std::mutex> guard(lock);
+        if (turn != newest[path]) return;  // a later save has everything of this one
+        if (!writeFileAtomic(path, text)) brls::Logger::error("Cannot write {}", path);
+    };
+    if (background)
+        brls::async(write);
+    else
+        write();
 }
 
 /// Call before reading: finishes a writeFileAtomic that was cut between removing the old file and the rename

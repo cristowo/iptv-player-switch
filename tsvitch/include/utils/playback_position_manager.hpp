@@ -1,14 +1,11 @@
 #pragma once
 
-#include <atomic>
-#include <mutex>
 #include <unordered_map>
 #include <string>
 #include <fstream>
 #include <chrono>
 #include <nlohmann/json.hpp>
 #include <borealis/core/logger.hpp>
-#include <borealis/core/thread.hpp>
 #include "utils/atomic_file.hpp"
 #include "utils/config_helper.hpp"
 
@@ -217,18 +214,7 @@ private:
     
     static void saveCache(const nlohmann::json& data, bool background = false) {
         cache() = data;
-        static std::mutex fileLock;
-        static std::atomic<unsigned> newest{0};
-        unsigned turn = ++newest;
-        auto write    = [path = getCachePath(), text = data.dump(2), turn]() {
-            std::lock_guard<std::mutex> guard(fileLock);
-            if (turn != newest) return;  // a later save has everything of this one
-            if (!writeFileAtomic(path, text)) brls::Logger::error("PlaybackPosition: Cannot write the positions");
-        };
-        if (background)
-            brls::async(write);
-        else
-            write();
+        writeFileInOrder(getCachePath(), data.dump(2), background);
     }
 };
 

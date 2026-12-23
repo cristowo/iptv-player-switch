@@ -30,6 +30,9 @@ public:
     // loadPicture: false leaves the picture for loadPicture() (shelves load it once they come near the screen)
     void setChannel(tsvitch::LiveM3u8 liveData, bool showGroup = true, bool loadPicture = true);
 
+    // A series card that stands for one of its episodes: which one it is, and how far it was played
+    void setEpisode(const tsvitch::LiveM3u8& episode);
+
     void loadPicture();
 
     // Frees the picture of a card far from the screen (loadPicture shows it again)
@@ -54,6 +57,7 @@ public:
 
 private:
 tsvitch::LiveM3u8 liveData;
+    std::string episodeUrl;  // see setEpisode
     bool posterLayout = false;
     bool pictureLoaded = false;
     BRLS_BIND(TextBox, labelTitle, "video/card/label/title");
