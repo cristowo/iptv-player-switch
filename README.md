@@ -20,12 +20,12 @@ With the controls you expect, a memory of where you were, and a little TV that k
 IPTV Player plays the channels, movies and series of an IPTV service that you already have. It works with
 **Xtream Codes API** accounts and **M3U / M3U8** playlists. It does not come with any channels, playlists or accounts.
 
-### On a real Switch
+### Pick, resume, watch
 
 <p align="center">
-  <img src="docs/screenshots/switch-series.jpg" width="32%" alt="The series list on a Switch"/>
-  <img src="docs/screenshots/switch-detail.jpg" width="32%" alt="The detail screen of a series on a Switch"/>
-  <img src="docs/screenshots/switch-player.jpg" width="32%" alt="The player on a Switch"/>
+  <img src="docs/screenshots/series.jpg" width="32%" alt="The series list"/>
+  <img src="docs/screenshots/resume.jpg" width="32%" alt="The detail screen of a series, with the button to resume the episode"/>
+  <img src="docs/screenshots/player.jpg" width="32%" alt="An episode in the player"/>
 </p>
 
 ## What we did in 2.0
@@ -103,9 +103,8 @@ Trailers come from YouTube only when you press Trailer: YouTube gets the id of t
   </tr>
 </table>
 
-These pictures and the animation come from the desktop build, with made-up channels, titles and posters drawn for this
-page. The three photos of the Switch show the service of one of its users: the titles, posters and pictures in them
-belong to their owners and are not part of IPTV Player.
+All the pictures and the animation come from the desktop build, with made-up channels, titles and posters drawn for
+this page.
 
 ## Installation
 
