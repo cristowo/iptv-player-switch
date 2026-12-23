@@ -520,7 +520,8 @@ const std::string autoSidebarItemXML = R"xml(
                 width="auto"
                 height="auto"
                 fontSize="22"
-                marginBottom="5"
+                singleLine="true"
+                marginTop="3"
                 horizontalAlign="center"/>
 
             <brls:Label

@@ -6,6 +6,7 @@
 #include <chrono>
 #include <nlohmann/json.hpp>
 #include <borealis/core/logger.hpp>
+#include "utils/atomic_file.hpp"
 #include "utils/config_helper.hpp"
 
 namespace tsvitch {
@@ -192,7 +193,7 @@ private:
     
     static nlohmann::json readFile() {
         std::string cachePath = getCachePath();
-        
+        recoverFile(cachePath);
         std::ifstream file(cachePath);
         if (!file.is_open()) {
             return nlohmann::json::object();
@@ -212,16 +213,7 @@ private:
     
     static void saveCache(const nlohmann::json& data) {
         cache()               = data;
-        std::string cachePath = getCachePath();
-        
-        std::ofstream file(cachePath);
-        if (!file.is_open()) {
-            brls::Logger::error("PlaybackPosition: Cannot open cache file for writing");
-            return;
-        }
-        
-        file << data.dump(2);
-        file.close();
+        if (!writeFileAtomic(getCachePath(), data.dump(2))) brls::Logger::error("PlaybackPosition: Cannot write the positions");
     }
 };
 

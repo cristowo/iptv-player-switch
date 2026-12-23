@@ -35,7 +35,8 @@
       "image": {
         "header": "Imagem",
         "texture": "Número de caches de textura de imagem",
-        "threads": "Número de threads de carregamento de imagem"
+        "threads": "Número de threads de carregamento de imagem",
+        "on_card": "Guardar capas e logos no cartão SD (carregam na hora da próxima vez)"
       },
       "network": {
         "header": "Rede",
@@ -281,7 +282,20 @@
     },
     "cinema": {
       "tab": "Cinema"
-    }
+    },
+    "tab": {
+      "home": "Início",
+      "discover": "Descobrir",
+      "favorites": "Favoritos",
+      "downloads": "Downloads",
+      "history": "Histórico",
+      "settings": "Ajustes"
+    },
+    "search_all": "Todas as listas",
+    "setup_title": "Adicione sua lista de TV",
+    "setup_text": "Informe sua conta Xtream Codes ou o endereço da sua lista M3U em Configurações > IPTV.",
+    "setup_button": "Abrir configurações",
+    "load_error": "Não foi possível carregar a lista. Verifique a conexão e sua conta e pressione Atualizar.\n({})"
   },
   "dynamic": {
     "detail": "Detalhe da atividade",
@@ -588,12 +602,8 @@
     "search_label": {
       "live": "Buscar canais",
       "movies": "Buscar filmes",
-      "series": "Buscar séries"
-    },
-    "refresh_label": {
-      "live": "Atualizar canais",
-      "movies": "Atualizar filmes",
-      "series": "Atualizar séries"
+      "series": "Buscar séries",
+      "all": "Buscar em tudo"
     },
     "loading": {
       "title": {
@@ -608,19 +618,6 @@
       "retry": "O provedor está ocupado. Nova tentativa em {} s ({}/{})",
       "preparing": "Preparando a lista",
       "hint": "Listas grandes podem levar um minuto. Elas ficam salvas no cartão SD e da próxima vez abrem na hora."
-    },
-    "hub": {
-      "waiting": "Na fila…",
-      "connecting": "Conectando…",
-      "downloading": "Baixando · {}",
-      "retry": "Nova tentativa em {} s",
-      "preparing": "Preparando…",
-      "failed": "Falha ao carregar",
-      "count": {
-        "live": "{} canais",
-        "movies": "{} filmes",
-        "series": "{} séries"
-      }
     }
   },
   "download": {

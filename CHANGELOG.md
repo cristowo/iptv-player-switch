@@ -1,5 +1,59 @@
 # Changelog
 
+## Unreleased - stage 2: simpler home, black theme
+
+### Home
+- The app opens in the list, without the screen with three cards before it. The chips Live TV, Movies and Series
+  (L and R) change the list, and each list remembers its category.
+- "All lists" next to the search looks in the three lists at once; the chips then show how many results each one has.
+  Unticked, the search stays in the list shown, as before.
+- Without a TV list yet, the home explains how to add it. It used to download an empty address and show
+  "Network Error".
+- A list that fails says so in its place, with the focus on Refresh.
+- The focus goes to the new cards when the focused one goes away. It used to stay in the top left corner.
+- The side menu shows the name of each tab. B goes to it from a list, and asks to exit from there.
+- Sort moved from L to ZL.
+- A card shows its heart as soon as the favorite is changed in the detail screen.
+
+### Player
+- Up and Down change the channel of live TV, like L and R (ZR + Up/Down is still the volume). The name of the channel
+  shows on the change.
+
+### Look
+- Black background, orange for what is chosen, yellow for the focus and the values. Dark is the default theme.
+
+### Settings
+- Settings > Image: the pictures on the SD card can be turned off, which also deletes them.
+
+### Fixed
+- The app closed when the first picture was loaded on the Switch (only in builds of stage 1).
+- The deko3d version cleared the screen with the colour of the dialogs (`patches/borealis-clear-color.patch`).
+
+## Unreleased - stage 1: speed, memory and stability
+
+Numbers: desktop build against a simulated provider (`tests/provider/mock.py`), before -> after.
+
+### Lists
+- Cards that scroll out of view are used again. They were kept, with their pictures, for as long as the list was
+  open: 180 rows of channels took 1105 MB, now 403 MB, and the interface used 48 % of a CPU core, now 14 %.
+- Pictures are reduced to the size of a card before they go to the video memory (120 rows of posters: 889 -> 325 MB).
+- Pictures already seen are read from the SD card (`cache/pictures`, at most 4096 files of up to 192 KB).
+  The second start downloads none of them.
+- The connection to the picture server stays open: 740 logos needed 740 connections, now 7.
+- Background tasks start at once; each one used to wait up to half a second (`patches/borealis-threads.patch`).
+
+### Player
+- A live channel that the server cuts is opened again, up to 5 times in a row, also when the server answers with
+  errors for some seconds. It used to stay on the last picture.
+- Network buffer of 20 MB by default on the Switch (it was off). A value chosen in the settings is kept.
+- The progress of a movie is no longer asked to mpv once per second, which stopped the interface until it answered.
+
+### Data
+- Settings, history, favorites, watched marks and positions are written to a new file that then replaces the old one:
+  a power cut no longer leaves half a file.
+- A damaged favorites file closed the app when the favorites were opened. It is now kept aside as
+  `favorites.json.damaged` and the list starts empty.
+
 ## 1.3.1 - 2026-09-29
 
 - Favorites: movies and series show as posters like in the lists, channels as channel cards. With favorites of

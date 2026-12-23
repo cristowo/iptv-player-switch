@@ -69,26 +69,61 @@ void Register::initCustomView() {
 }
 
 void Register::initCustomTheme() {
+    // Black, with orange for what is chosen and yellow for what has the focus
+    const NVGcolor black = nvgRGB(0, 0, 0), panel = nvgRGB(17, 17, 17), white = nvgRGB(255, 255, 255);
+    const NVGcolor orange = nvgRGB(255, 145, 0), yellow = nvgRGB(255, 204, 0), line = nvgRGB(44, 44, 44);
+    const std::pair<const char*, NVGcolor> blacks[] = {
+        {"brls/clear", black},  // the screens; the background below is that of dialogs and menus over them
+        {"brls/background", nvgRGB(20, 20, 20)},
+        {"brls/text_disabled", nvgRGB(120, 120, 120)},
+        {"brls/highlight/background", nvgRGB(30, 24, 6)},
+        {"brls/applet_frame/separator", line},
+        {"brls/sidebar/background", black},
+        {"brls/sidebar/separator", line},
+        {"brls/header/border", line},
+        {"brls/header/rectangle", orange},
+        {"brls/button/primary_disabled_background", panel},
+        {"brls/button/default_enabled_background", panel},
+        {"brls/button/default_disabled_background", panel},
+        {"brls/slider/line_empty", nvgRGB(70, 70, 70)},
+        {"brls/slider/pointer_color", white},
+        {"brls/slider/pointer_border_color", orange},
+        {"brls/accent", yellow},
+        {"brls/list/listItem_value_color", yellow},
+        {"brls/button/highlight_enabled_text", yellow},
+        {"brls/button/highlight_disabled_text", yellow},
+    };
+    for (const auto& [name, color] : blacks) brls::Theme::getDarkTheme().addColor(name, color);
+    for (auto* theme : {&brls::Theme::getLightTheme(), &brls::Theme::getDarkTheme()}) {
+        theme->addColor("brls/highlight/color1", orange);
+        theme->addColor("brls/highlight/color2", yellow);
+        theme->addColor("brls/click_pulse", nvgRGBA(255, 145, 0, 60));
+        theme->addColor("brls/sidebar/active_item", orange);
+        theme->addColor("brls/slider/line_filled", orange);
+        theme->addColor("brls/button/primary_enabled_background", orange);
+        theme->addColor("brls/button/primary_enabled_text", black);
+    }
+
     brls::Theme::getLightTheme().addColor("color/grey_1", nvgRGB(245, 246, 247));
-    brls::Theme::getDarkTheme().addColor("color/grey_1", nvgRGB(51, 52, 53));
+    brls::Theme::getDarkTheme().addColor("color/grey_1", nvgRGB(22, 22, 22));
 
     brls::Theme::getLightTheme().addColor("color/grey_2", nvgRGB(245, 245, 245));
-    brls::Theme::getDarkTheme().addColor("color/grey_2", nvgRGB(51, 53, 55));
+    brls::Theme::getDarkTheme().addColor("color/grey_2", nvgRGB(22, 22, 22));
 
     brls::Theme::getLightTheme().addColor("color/grey_3", nvgRGBA(200, 200, 200, 16));
-    brls::Theme::getDarkTheme().addColor("color/grey_3", nvgRGBA(160, 160, 160, 160));
+    brls::Theme::getDarkTheme().addColor("color/grey_3", nvgRGB(30, 30, 30));
 
     brls::Theme::getLightTheme().addColor("color/grey_4", nvgRGBA(48, 48, 48, 10));
-    brls::Theme::getDarkTheme().addColor("color/grey_4", nvgRGBA(48, 48, 48, 10));
+    brls::Theme::getDarkTheme().addColor("color/grey_4", nvgRGB(17, 17, 17));
 
     brls::Theme::getLightTheme().addColor("font/grey", nvgRGB(148, 153, 160));
-    brls::Theme::getDarkTheme().addColor("font/grey", nvgRGB(148, 153, 160));
+    brls::Theme::getDarkTheme().addColor("font/grey", nvgRGB(160, 160, 160));
 
     brls::Theme::getLightTheme().addColor("color/yellow_1", nvgRGB(253, 246, 230));
-    brls::Theme::getDarkTheme().addColor("color/yellow_1", nvgRGB(46, 33, 17));
+    brls::Theme::getDarkTheme().addColor("color/yellow_1", nvgRGB(38, 28, 0));
 
     brls::Theme::getLightTheme().addColor("font/yellow_1", nvgRGB(217, 118, 7));
-    brls::Theme::getDarkTheme().addColor("font/yellow_1", nvgRGB(217, 118, 7));
+    brls::Theme::getDarkTheme().addColor("font/yellow_1", nvgRGB(255, 200, 40));
 
     brls::Theme::getLightTheme().addColor("color/tsvitch", nvgRGB(255, 145, 0));
     brls::Theme::getDarkTheme().addColor("color/tsvitch", nvgRGB(255, 145, 0));
@@ -97,7 +132,7 @@ void Register::initCustomTheme() {
     brls::Theme::getDarkTheme().addColor("color/link", nvgRGB(102, 147, 182));
 
     brls::Theme::getLightTheme().addColor("color/line", nvgRGB(208, 208, 208));
-    brls::Theme::getDarkTheme().addColor("color/line", nvgRGB(100, 100, 100));
+    brls::Theme::getDarkTheme().addColor("color/line", nvgRGB(44, 44, 44));
 
     brls::Theme::getLightTheme().addColor("color/pink_1", nvgRGB(252, 237, 241));
     brls::Theme::getDarkTheme().addColor("color/pink_1", nvgRGB(44, 27, 34));

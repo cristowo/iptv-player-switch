@@ -54,7 +54,7 @@ void DownloadItemCell::setDownloadItem(const DownloadItem& item) {
             std::fclose(cover);
             this->image->setImageFromFile(imagePath);
         } else if (!imageUrl.empty()) {
-            ImageHelper::with(this->image)->load(ImageHelper::smallPoster(imageUrl));
+            ImageHelper::with(this->image)->load(ImageHelper::smallPoster(imageUrl), ImageHelper::CARD_PICTURE);
         } else {
             this->image->setImageFromRes("pictures/video-card-bg.png");
         }
@@ -87,7 +87,7 @@ void DownloadItemCell::setDownloadItem(const DownloadItem& item) {
         case DownloadStatus::PAUSED:
         case DownloadStatus::CANCELLED:
             state = "tsvitch/download/status/paused"_i18n;
-            color = nvgRGB(180, 185, 194);
+            color = nvgRGB(168, 168, 168);
             info  = item.downloadedSize ? (percent.empty() ? sizes : percent + "  ·  " + sizes) : "";
             break;
         case DownloadStatus::FAILED:
@@ -111,7 +111,7 @@ void DownloadItemCell::setDownloadItem(const DownloadItem& item) {
         this->barFill->setWidthPercentage(std::clamp(item.progress, 0.0f, 100.0f));
         this->barFill->setBackgroundColor(item.status == DownloadStatus::FAILED ? nvgRGB(255, 90, 90)
                                           : item.status == DownloadStatus::DOWNLOADING ? nvgRGB(255, 145, 0)
-                                                                                       : nvgRGB(140, 145, 155));
+                                                                                       : nvgRGB(140, 140, 140));
     }
 }
 

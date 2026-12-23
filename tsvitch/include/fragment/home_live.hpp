@@ -5,6 +5,7 @@
 #include "view/auto_tab_frame.hpp"
 #include "presenter/home_live.hpp"
 #include "api/tsvitch.h"
+#include "view/check_box.hpp"
 #include "view/progress_line.hpp"
 
 #include <map>
@@ -27,7 +28,7 @@ public:
 
     void onLiveList(tsvitch::LiveM3u8ListResult result, bool firstLoad) override;
 
-    // B: back to the hub (or out of a search / the episodes); on the hub it asks before quitting
+    // B: out of a search, otherwise to the side menu
     void registerBackAction();
 
     ~HomeLive() override;
@@ -48,16 +49,12 @@ public:
 
     void selectGroupIndex(size_t index);
 
-    // Shows the initial hub with the 3 cards (Live TV / Movies / Series)
-    void showContentHub();
+    // Loads the source of the settings, or asks for one when there is none yet
+    void start();
 
-    // Enters an Xtream content type (0 = Live TV, 1 = Movies/VOD, 2 = Series),
-    // hides the hub, shows the category sidebar + grid and loads the content.
-    // groupIndex selects a category (-1 = the default one for the type)
+    // Shows an Xtream content type (0 = Live TV, 1 = Movies/VOD, 2 = Series).
+    // groupIndex selects a category (-1 = the one shown last, or the default one for the type)
     void enterContentType(int contentType, int groupIndex = -1);
-
-    // Opens the episodes of a series (seasons in the sidebar, episodes in the grid)
-    void openSeriesEpisodes(const tsvitch::LiveM3u8& series);
 
     // Updates the search/refresh button labels according to the active content type
     void updateActionLabels();
@@ -74,14 +71,9 @@ public:
     // Downloads a content type; a background refresh only updates the caches
     void fetchXtreamContent(int contentType, int serial, bool background);
 
-    // Requests the episodes of the series currently shown
-    void requestEpisodes();
-
     // Downloads, one after the other, the lists that were never saved, so entering them later is instant
     void prefetchMissingLists();
-
-    // Leaves the search, the episodes or the content type; false when there is nothing to go back to
-    bool goBack();
+    void schedulePrefetch();
 
     // Opens the PIN prompt; calls onUnlock on the correct PIN
     void promptCategoryPin(const std::string& category, std::function<void()> onUnlock);
@@ -92,7 +84,7 @@ public:
 
     static View *create();
 
-    // The hub cards in the hub, otherwise the list: never a view of the hidden half of the screen
+    // The list, or the chips above it while there is none
     brls::View *getDefaultFocus() override;
 
 private:
@@ -102,8 +94,28 @@ private:
     // Items of a category (virtual groups included), leaving out categories locked by the PIN
     tsvitch::LiveM3u8ListResult itemsForGroup(const std::string &group) const;
 
-    // Moves the focus to the first item (or to a visible control while nothing is loaded)
+    // Moves the focus to the first item (or to the chips while nothing is loaded), unless the user is elsewhere:
+    // in the side menu's other screens, the settings, a dialog...
     void focusContent();
+    bool holdsFocus();
+
+    // Before the lists are emptied: the focus goes from their cards to the chips
+    void leaveLists();
+    brls::View *headerFocus();
+
+    // Live TV / Movies / Series: the chips above the list, L and R
+    void showType(int contentType);
+    void stepType(int step);
+    void updateChips();
+    // The column of the categories; during a search it says how many results there are
+    void showGroups(bool visible, const std::string& searchInfo = "");
+
+    // The buttons that act on the list (Y search, X favorite...)
+    void registerListActions();
+
+    // Looks in the three lists; the chips then show how many results each one has
+    void searchEverywhere(const std::string &needle);
+    void showSearchResults(int contentType);
 
     // "All" / "Recently added": groups that mix categories
     bool isVirtualGroup(const std::string &group) const;
@@ -129,19 +141,18 @@ private:
     bool isSearchActive    = false;
     bool isInitialLoadInProgress = false;
     bool isXtreamMode      = false;  // true when IPTV_MODE == Xtream
-    bool inHubMode         = false;  // true when the 3-card hub is visible
-    bool inSeriesEpisodes  = false;  // true when showing a series' episodes
+    bool hasSource         = false;  // an address (and an account) to load from is set
     int  currentLoadType   = 0;      // content type being shown (0=Live, 1=Movies, 2=Series)
-    std::string currentSeriesId;     // series_id of the episodes currently shown (for the cache)
-    std::string currentSeriesTitle;  // title of the series currently shown
-    std::string currentSeriesLogo;   // cover of the series currently shown (fallback for episode stills)
-    int seriesListGroupIndex = 0;    // category selected in the series list, restored when leaving the episodes
+    int sourceSerial         = 0;    // grows when the account changes: downloads of the old one are dropped
+    std::map<int, int> lastGroup;    // category shown last, per content type
+    bool globalSearch        = false;  // the results of the three lists are shown
+    int searchSerial         = 0;      // identifies the latest search in the three lists
+    std::map<int, tsvitch::LiveM3u8ListResult> globalResults;  // per content type
     int xtreamLoadSerial     = 0;    // identifies the latest load, so late results of older loads are ignored
     bool focusGridOnNextList = false;  // move the focus to the grid when the next list is shown
     bool hasAddedDates       = false;  // the current list has "added" dates (enables "Recently added")
     std::unordered_set<std::string> hiddenGroups;  // categories locked by the PIN in the current list
     std::vector<std::string> currentGroups;         // categories of the current list, in display order
-    std::string restoreFocusId;                     // item to focus when the next list is shown (back from episodes)
     std::string lastSearch;                         // text of the current search (to sort its results again)
     int sortMode = 0;                               // see sortItems()
     std::set<int> fetchingTypes;                    // content types being downloaded right now
@@ -154,7 +165,6 @@ private:
 
     // In-memory caches so going back does not refetch from the server
     std::map<int, tsvitch::LiveM3u8ListResult> contentCache;          // per content type
-    std::map<std::string, tsvitch::LiveM3u8ListResult> episodesCache; // per series_id
     std::set<std::string> unlockedCategories;                        // categories unlocked this session
     tsvitch::LiveM3u8ListResult channelsList;
     std::shared_ptr<std::atomic<bool>> validityFlag;
@@ -162,29 +172,27 @@ private:
     bool hasExitSubscription = false;
     BRLS_BIND(RecyclingGrid, recyclingGrid, "home/live/recyclingGrid");
     BRLS_BIND(RecyclingGrid, upRecyclingGrid, "dynamic/up/recyclingGrid");
+    BRLS_BIND(brls::Label, searchInfoLabel, "home/search_info");
     BRLS_BIND(CustomButton, searchField, "home/search");
     BRLS_BIND(brls::Label, searchLabel, "home/search/label");
     BRLS_BIND(CustomButton, sortButton, "home/sort");
     BRLS_BIND(brls::Label, sortLabel, "home/sort/label");
     BRLS_BIND(CustomButton, refreshButton, "home/refresh");
     BRLS_BIND(brls::Label, refreshLabel, "home/refresh/label");
-    BRLS_BIND(brls::Box, leftColumn, "xtream/left/column");
-    BRLS_BIND(brls::Box, contentHub, "xtream/hub");
-    BRLS_BIND(CustomButton, hubLive, "xtream/hub/live");
-    BRLS_BIND(CustomButton, hubMovies, "xtream/hub/movies");
-    BRLS_BIND(CustomButton, hubSeries, "xtream/hub/series");
-    BRLS_BIND(CustomButton, backButton, "xtream/content/back");
-    BRLS_BIND(brls::Label, backLabel, "xtream/content/back/label");
+    BRLS_BIND(brls::Box, header, "home/header");
+    BRLS_BIND(brls::Box, body, "home/body");
+    BRLS_BIND(brls::Box, setupBox, "home/setup");
+    BRLS_BIND(CustomButton, setupButton, "home/setup/button");
+    BRLS_BIND(brls::Box, typeBox, "home/types");
+    BRLS_BIND(CustomButton, typeLive, "home/type/live");
+    BRLS_BIND(CustomButton, typeMovies, "home/type/movies");
+    BRLS_BIND(CustomButton, typeSeries, "home/type/series");
+    BRLS_BIND(CustomButton, searchAllButton, "home/search/all");
+    BRLS_BIND(BiliCheckBox, searchAllBox, "home/search/all/box");
     BRLS_BIND(brls::Box, loadingBox, "home/live/loading");
     BRLS_BIND(brls::Label, loadingTitle, "home/live/loading/title");
     BRLS_BIND(brls::Label, loadingDetail, "home/live/loading/detail");
     BRLS_BIND(ProgressLine, loadingBar, "home/live/loading/bar");
-    BRLS_BIND(brls::Label, hubLiveStatus, "xtream/hub/live/status");
-    BRLS_BIND(brls::Label, hubMoviesStatus, "xtream/hub/movies/status");
-    BRLS_BIND(brls::Label, hubSeriesStatus, "xtream/hub/series/status");
-    BRLS_BIND(ProgressLine, hubLiveBar, "xtream/hub/live/bar");
-    BRLS_BIND(ProgressLine, hubMoviesBar, "xtream/hub/movies/bar");
-    BRLS_BIND(ProgressLine, hubSeriesBar, "xtream/hub/series/bar");
 
     // The card over the grid while a list comes from the provider (-1: hidden)
     int loadingType = -1;
@@ -195,10 +203,7 @@ private:
     void applyLoadState(const tsvitch::XtreamLoadState& state);
     // Downloads the user waits for (first load, refresh): coming back to the list waits for them again
     std::set<int> foregroundFetches;
-    std::set<int> failedTypes;
     std::map<int, int64_t> sizeEstimates;
     // "5.2 MB", "5.2 / 12.9 MB" or "5.2 / ~12.9 MB" (size of the last download); fraction -1 when unknown
     std::string downloadText(int contentType, const tsvitch::XtreamLoadState& state, float& fraction);
-    // The line under a hub card: download state, or the number of items of a saved list
-    void updateHubStatus(int contentType);
 };

@@ -35,7 +35,8 @@
       "image": {
         "header": "Image",
         "texture": "Number of image texture caches",
-        "threads": "Number of image loading threads"
+        "threads": "Number of image loading threads",
+        "on_card": "Keep covers and logos on the SD card (they load at once next time)"
       },
       "network": {
         "header": "Network",
@@ -281,7 +282,20 @@
     },
     "cinema": {
       "tab": "Cinema"
-    }
+    },
+    "tab": {
+      "home": "Home",
+      "discover": "Discover",
+      "favorites": "Favorites",
+      "downloads": "Downloads",
+      "history": "History",
+      "settings": "Settings"
+    },
+    "search_all": "All lists",
+    "setup_title": "Add your TV list",
+    "setup_text": "Enter your Xtream Codes account or the address of your M3U list in Settings > IPTV.",
+    "setup_button": "Open settings",
+    "load_error": "The list could not be loaded. Check the connection and your account, then press Refresh.\n({})"
   },
   "dynamic": {
     "detail": "Activity detail",
@@ -588,12 +602,8 @@
     "search_label": {
       "live": "Search channels",
       "movies": "Search movies",
-      "series": "Search series"
-    },
-    "refresh_label": {
-      "live": "Refresh channels",
-      "movies": "Refresh movies",
-      "series": "Refresh series"
+      "series": "Search series",
+      "all": "Search everything"
     },
     "loading": {
       "title": {
@@ -608,19 +618,6 @@
       "retry": "The provider is busy. Trying again in {} s ({}/{})",
       "preparing": "Preparing the list",
       "hint": "Big lists can take a minute. They are saved on the SD card, so next time they open at once."
-    },
-    "hub": {
-      "waiting": "Waiting…",
-      "connecting": "Connecting…",
-      "downloading": "Downloading · {}",
-      "retry": "Trying again in {} s",
-      "preparing": "Preparing…",
-      "failed": "Could not load",
-      "count": {
-        "live": "{} channels",
-        "movies": "{} movies",
-        "series": "{} series"
-      }
     }
   },
   "download": {

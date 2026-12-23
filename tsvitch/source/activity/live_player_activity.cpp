@@ -109,23 +109,26 @@ void LiveActivity::onContentAvailable() {
         return true;
     });
 
-    // L and R change the channel on live TV only: on a movie R closed the player, and between episodes an
+    // Up/Down and R/L change the channel on live TV only: on a movie R closed the player, and between episodes an
     // accidental press changed the episode. At the ends of the channel list they do nothing.
     if (liveData.type == 0) {
-        this->video->registerAction("hints/next_channel"_i18n, brls::BUTTON_RB, [this](...) {
-            if (this->isAd) return true;
+        auto step = [this](int step) {
+            if (this->isAd) return;
+            size_t next = currentChannelIndex + step;  // before the first one it wraps to a huge number
             if (this->video->isOSDLock())
                 this->video->toggleOSD();
-            else if (currentChannelIndex + 1 < channelList.size())
-                this->switchTo(currentChannelIndex + 1);
+            else if (next < channelList.size()) {
+                this->switchTo(next);
+                this->video->showOSD(true);  // the name of the new channel
+            }
+        };
+        this->video->setChannelCallback(step);
+        this->video->registerAction("hints/next_channel"_i18n, brls::BUTTON_RB, [step](...) {
+            step(1);
             return true;
         });
-        this->video->registerAction("hints/previous_channel"_i18n, brls::BUTTON_LB, [this](...) {
-            if (this->isAd) return true;
-            if (this->video->isOSDLock())
-                this->video->toggleOSD();
-            else if (currentChannelIndex > 0)
-                this->switchTo(currentChannelIndex - 1);
+        this->video->registerAction("hints/previous_channel"_i18n, brls::BUTTON_LB, [step](...) {
+            step(-1);
             return true;
         });
     }
@@ -326,8 +329,9 @@ void LiveActivity::switchTo(size_t index) {
 }
 
 bool LiveActivity::currentProgress(double& position, double& duration) {
-    position = MPVCore::instance().getDouble("time-pos");
-    duration = MPVCore::instance().getDouble("duration");
+    // The values mpv reports by itself: asking for them stops the UI until mpv answers, once per second
+    position = MPVCore::instance().playback_time;
+    duration = static_cast<double>(MPVCore::instance().duration);
     return position > 0 && duration > 0;
 }
 
@@ -465,7 +469,7 @@ void LiveActivity::detectContentType() {
     // The hint above the title: the buttons that change the channel (live TV only), and the skip on the arrows
     std::string hint;
     if (liveData.type == 0 && channelList.size() > 1)
-        hint = brls::getStr("tsvitch/player/hint/channels", "\uE0E4", "\uE0E5");
+        hint = brls::getStr("tsvitch/player/hint/channels", "\uE0E4 \uE0EC", "\uE0E5 \uE0EB");
     if (!isLiveStream) {
         if (!hint.empty()) hint += "      ";
         hint += brls::getStr("tsvitch/player/hint/seek", "\uE0ED", "\uE0EE");

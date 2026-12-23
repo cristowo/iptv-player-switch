@@ -3,7 +3,7 @@
         headerHidden="true"
         footerHidden="false">
 
-        <brls:Box backgroundColor="@theme/brls/background">
+        <brls:Box backgroundColor="@theme/brls/clear">
                 <AutoTabFrame
                         id="setting/tabFrame"
                         grow="1"
@@ -501,6 +501,9 @@
 
                                                         <SelectorCell
                                                                 id="setting/image/threads" />
+
+                                                        <brls:BooleanCell
+                                                                id="setting/image/on_card" />
 
                                                 </brls:Box>
                                         </brls:Box>

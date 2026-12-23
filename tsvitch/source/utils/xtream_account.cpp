@@ -133,7 +133,7 @@ public:
         auto* list = new brls::Label();
         list->setFontSize(15);
         list->setMarginTop(6);
-        list->setTextColor(nvgRGB(180, 185, 194));
+        list->setTextColor(nvgRGB(168, 168, 168));
         list->setText(recent);
         for (brls::View* view : std::initializer_list<brls::View*>{title, body, heading, list}) this->addView(view);
     }

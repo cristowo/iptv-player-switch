@@ -9,6 +9,7 @@
 #include <borealis/core/logger.hpp>
 
 #include "core/HistoryManager.hpp"
+#include "utils/atomic_file.hpp"
 #include "utils/config_helper.hpp"
 #include "utils/playback_position_manager.hpp"
 
@@ -55,6 +56,7 @@ private:
 
     static std::unordered_map<std::string, int64_t> load() {
         std::unordered_map<std::string, int64_t> marks;
+        recoverFile(path());
         std::ifstream file(path());
         if (!file.is_open()) {
             // First start with watched marks: episodes of the history without a saved position were played to
@@ -82,12 +84,7 @@ private:
     static void write(const std::unordered_map<std::string, int64_t>& marks) {
         nlohmann::json data = nlohmann::json::object();
         for (const auto& [url, time] : marks) data[url] = time;
-        std::ofstream file(path(), std::ios::trunc);
-        if (!file.is_open()) {
-            brls::Logger::error("Watched: cannot write {}", path());
-            return;
-        }
-        file << data.dump(1);
+        if (!writeFileAtomic(path(), data.dump(1))) brls::Logger::error("Watched: cannot write {}", path());
     }
 };
 

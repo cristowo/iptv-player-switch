@@ -76,6 +76,7 @@ private:
     BRLS_BIND(TsVitchSelectorCell, selectorCustomTheme, "setting/custom/theme");
     BRLS_BIND(TsVitchSelectorCell, selectorUIScale, "setting/ui/scale");
     BRLS_BIND(TsVitchSelectorCell, selectorTexture, "setting/image/texture");
+    BRLS_BIND(brls::BooleanCell, btnPicturesOnCard, "setting/image/on_card");
     BRLS_BIND(TsVitchSelectorCell, selectorThreads, "setting/image/threads");
     BRLS_BIND(TsVitchSelectorCell, selectorKeymap, "setting/keymap");
     BRLS_BIND(brls::BooleanCell, btnKeymapSwap, "setting/keymap_swap");

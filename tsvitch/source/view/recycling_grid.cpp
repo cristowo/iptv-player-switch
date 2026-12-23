@@ -1,3 +1,5 @@
+#include <algorithm>
+
 #include <utility>
 #include "view/recycling_grid.hpp"
 #include "view/button_refresh.hpp"
@@ -296,6 +298,18 @@ void RecyclingGrid::addCellAt(size_t index, bool downSide) {
     brls::Logger::verbose("Cell #{} - added", index);
 }
 
+// Box::removeView counts down the index of every view after the removed one. Here that number is the row's
+// place in the list, not in the box, so the cell is taken out by hand (as wiliwili does).
+void RecyclingGrid::removeCell(RecyclingGridItem* cell) {
+    auto& children = this->contentBox->getChildren();
+    auto it        = std::find(children.begin(), children.end(), static_cast<brls::View*>(cell));
+    if (it == children.end()) return;
+    children.erase(it);
+    if (this->contentBox->getLastFocusedView() == cell) this->contentBox->setLastFocusedView(nullptr);
+    cell->willDisappear(true);
+    this->invalidate();
+}
+
 void RecyclingGrid::setDataSource(RecyclingGridDataSource* source) {
     brls::Logger::info("RecyclingGrid::setDataSource: old={}, new={}", 
                        static_cast<void*>(this->dataSource), static_cast<void*>(source));
@@ -321,6 +335,11 @@ void RecyclingGrid::setDataSource(RecyclingGridDataSource* source) {
 void RecyclingGrid::reloadData() {
     brls::Logger::debug("RecyclingGrid reloadData");
     if (!layouted) return;
+
+    // The card with the focus goes away: the focus goes to the new cards, or it would stay on a card that is no
+    // longer on the screen and no button would move it
+    bool hadFocus = false;
+    for (brls::View* v = brls::Application::getCurrentFocus(); v && !hadFocus; v = v->getParent()) hadFocus = v == this;
 
     auto children = this->contentBox->getChildren();
     for (auto const& child : children) {
@@ -367,18 +386,17 @@ void RecyclingGrid::reloadData() {
     }
 
     selectRowAt(cellFocusIndex, false);
+    if (!hadFocus) return;
+    if (brls::View* view = this->getDefaultFocus()) brls::Application::giveFocus(view);
 }
 
 void RecyclingGrid::reloadWithFocus(size_t index, RecyclingGridDataSource* source) {
-    bool hadFocus = false;
-    for (brls::View* v = brls::Application::getCurrentFocus(); v && !hadFocus; v = v->getParent()) hadFocus = v == this;
     size_t count = source ? source->getItemCount() : dataSource ? dataSource->getItemCount() : 0;
     this->setDefaultCellFocus(count ? std::min(index, count - 1) : 0);
     if (source)
         this->setDataSource(source);
     else
         this->reloadData();
-    if (hadFocus && count) brls::Application::giveFocus(this->getDefaultFocus());
 }
 
 void RecyclingGrid::notifyDataChanged() {
@@ -449,57 +467,57 @@ void RecyclingGrid::itemsRecyclingLoop() {
 
     brls::Rect visibleFrame = getVisibleFrame();
 
-    // while (true) {
-    //     RecyclingGridItem* minCell = nullptr;
-    //     for (auto it : contentBox->getChildren())
+    while (true) {
+        RecyclingGridItem* minCell = nullptr;
+        for (auto it : contentBox->getChildren())
 
-    //         if (*((size_t*)it->getParentUserData()) == visibleMin) minCell = (RecyclingGridItem*)it;
+            if (*((size_t*)it->getParentUserData()) == visibleMin) minCell = (RecyclingGridItem*)it;
 
-    //     if (!minCell || (minCell->getDetachedPosition().y +
-    //                          getHeightByCellIndex(visibleMin + (preFetchLine + 1) * spanCount, visibleMin) >=
-    //                      visibleFrame.getMinY()))
-    //         break;
+        if (!minCell || (minCell->getDetachedPosition().y +
+                             getHeightByCellIndex(visibleMin + (preFetchLine + 1) * spanCount, visibleMin) >=
+                         visibleFrame.getMinY()))
+            break;
 
-    //     float cellHeight = estimatedRowHeight;
-    //     if (isFlowMode) cellHeight = cellHeightCache[visibleMin];
+        float cellHeight = estimatedRowHeight;
+        if (isFlowMode) cellHeight = cellHeightCache[visibleMin];
 
-    //     renderedFrame.origin.y += minCell->getIndex() % spanCount == 0 ? cellHeight + estimatedRowSpace : 0;
-    //     renderedFrame.size.height -= minCell->getIndex() % spanCount == 0 ? cellHeight + estimatedRowSpace : 0;
+        renderedFrame.origin.y += minCell->getIndex() % spanCount == 0 ? cellHeight + estimatedRowSpace : 0;
+        renderedFrame.size.height -= minCell->getIndex() % spanCount == 0 ? cellHeight + estimatedRowSpace : 0;
 
-    //     queueReusableCell(minCell);
-    //     this->contentBox->removeView(minCell, false);
+        queueReusableCell(minCell);
+        this->removeCell(minCell);
 
-    //     brls::Logger::verbose("Cell #{} - destroyed", visibleMin);
+        brls::Logger::verbose("Cell #{} - destroyed", visibleMin);
 
-    //     visibleMin++;
-    // }
+        visibleMin++;
+    }
 
-    // while (true) {
-    //     RecyclingGridItem* maxCell = nullptr;
+    while (true) {
+        RecyclingGridItem* maxCell = nullptr;
 
-    //     for (auto it : contentBox->getChildren())
-    //         if (*((size_t*)it->getParentUserData()) == visibleMax) maxCell = (RecyclingGridItem*)it;
+        for (auto it : contentBox->getChildren())
+            if (*((size_t*)it->getParentUserData()) == visibleMax) maxCell = (RecyclingGridItem*)it;
 
-    //     if (!maxCell || (maxCell->getDetachedPosition().y -
-    //                          getHeightByCellIndex(visibleMax, visibleMax - preFetchLine * spanCount) <=
-    //                      visibleFrame.getMaxY()))
-    //         break;
-    //     if (visibleMax == 0) {
-    //         break;
-    //     }
+        if (!maxCell || (maxCell->getDetachedPosition().y -
+                             getHeightByCellIndex(visibleMax, visibleMax - preFetchLine * spanCount) <=
+                         visibleFrame.getMaxY()))
+            break;
+        if (visibleMax == 0) {
+            break;
+        }
 
-    //     float cellHeight = estimatedRowHeight;
-    //     if (isFlowMode) cellHeight = cellHeightCache[visibleMax];
+        float cellHeight = estimatedRowHeight;
+        if (isFlowMode) cellHeight = cellHeightCache[visibleMax];
 
-    //     renderedFrame.size.height -= maxCell->getIndex() % spanCount == 0 ? cellHeight + estimatedRowSpace : 0;
+        renderedFrame.size.height -= maxCell->getIndex() % spanCount == 0 ? cellHeight + estimatedRowSpace : 0;
 
-    //     queueReusableCell(maxCell);
-    //     this->contentBox->removeView(maxCell, false);
+        queueReusableCell(maxCell);
+        this->removeCell(maxCell);
 
-    //     brls::Logger::verbose("Cell #{} - destroyed", visibleMax);
+        brls::Logger::verbose("Cell #{} - destroyed", visibleMax);
 
-    //     visibleMax--;
-    // }
+        visibleMax--;
+    }
 
     while (visibleMin - 1 < dataSource->getItemCount()) {
         if ((visibleMin) % spanCount == 0)

@@ -23,12 +23,12 @@
                         height="35"
                         paddingLeft="15"
                         paddingRight="15"
-                        backgroundColor="#E3E5E7"
+                        backgroundColor="@theme/color/grey_1"
                         cornerRadius="6"
                         alignItems="center">
                         <brls:Label
                                 fontSize="14"
-                                textColor="#18191c"
+                                textColor="@theme/brls/text"
                                 text="@i18n/tsvitch/history/clear_all" />
                 </CustomButton>
         </brls:Box>

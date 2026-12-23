@@ -109,7 +109,7 @@ VideoView::VideoView() {
                 this->requestVolume((int)MPVCore::instance().volume + 5, 400);
                 return true;
             }
-            return false;
+            return this->stepChannel(1);
         },
         true, true);
 
@@ -123,7 +123,7 @@ VideoView::VideoView() {
                 this->requestVolume((int)MPVCore::instance().volume - 5, 400);
                 return true;
             }
-            return false;
+            return this->stepChannel(-1);
         },
         true, true);
 
@@ -612,14 +612,43 @@ void VideoView::setUrl(const std::string& url, int start, int end, const std::st
 void VideoView::setUrl(const std::string& url, int start, int end, const std::vector<std::string>& audios) {
     brls::cancelDelay(openRetryIter);
     openRetries  = 0;
+    liveDrops    = 0;
     lastUrl      = url;
     lastUrlExtra = genExtraUrlParam(start, end, audios);
     mpvCore->setUrl(lastUrl, lastUrlExtra);
 }
 
+void VideoView::showPlayError() {
+    this->hideLoading();
+    this->showOSD(false);
+    auto dialog = new brls::Dialog(this->isLiveMode ? "hints/live_error"_i18n : "hints/video_error"_i18n);
+    dialog->addButton("hints/back"_i18n,
+                      []() { brls::Application::popActivity(brls::TransitionAnimation::NONE); });
+    dialog->open();
+}
+
+void VideoView::reopenLive() {
+    // A channel that played for a while starts counting again; one that keeps closing at once is down
+    if (std::chrono::steady_clock::now() - loadedAt > std::chrono::seconds(10)) liveDrops = 0;
+    if (lastUrl.empty() || liveDrops >= MAX_LIVE_DROPS) {
+        this->showPlayError();
+        return;
+    }
+    liveDrops++;
+    brls::Logger::warning("VideoView: live stream closed by the server, reopening ({}/{})", liveDrops, MAX_LIVE_DROPS);
+    this->showLoading();
+    brls::cancelDelay(openRetryIter);
+    ASYNC_RETAIN
+    openRetryIter = brls::delay(500 * liveDrops, [ASYNC_TOKEN]() {
+        ASYNC_RELEASE
+        this->mpvCore->setUrl(this->lastUrl, this->lastUrlExtra);
+    });
+}
+
 void VideoView::setUrlWithOptions(const std::string& url, const std::string& options) {
     brls::cancelDelay(openRetryIter);
     openRetries  = 0;
+    liveDrops    = 0;
     lastUrl      = url;
     lastUrlExtra = options;
     mpvCore->setUrl(lastUrl, lastUrlExtra);
@@ -692,6 +721,19 @@ void VideoView::showOSD(bool temp) {
 void VideoView::hideOSD() {
     this->osdLastShowTime = 0;
     this->osd_state       = OSDState::HIDDEN;
+}
+
+void VideoView::setChannelCallback(std::function<void(int)> callback) { this->channelCallback = std::move(callback); }
+
+bool VideoView::stepChannel(int step) {
+    // On the control buttons the arrows move between them
+    if (!channelCallback || brls::Application::getCurrentFocus() != this) return false;
+    // A held arrow changes the channel twice per second, not on every repeat
+    auto now = brls::getCPUTimeUsec();
+    if (now - lastChannelStep < 500000) return true;
+    lastChannelStep = now;
+    channelCallback(step);
+    return true;
 }
 
 bool VideoView::isOSDShown() const { return this->is_osd_shown; }
@@ -1068,18 +1110,12 @@ void VideoView::registerMpvEvent() {
                     });
                     break;
                 }
-                this->hideLoading();
-                this->showOSD(false);
-                // Mostra messaggio di errore diverso per live e video
-                std::string errorKey = this->isLiveMode ? "hints/live_error"_i18n : "hints/video_error"_i18n;
-                auto dialog = new brls::Dialog(errorKey);
-                dialog->addButton("hints/back"_i18n,
-                                  []() { brls::Application::popActivity(brls::TransitionAnimation::NONE); });
-                dialog->open();
+                this->showPlayError();
                 break;
             }
             case MpvEventEnum::MPV_LOADED:
                 openRetries = 0;
+                loadedAt    = std::chrono::steady_clock::now();
                 this->setPlaybackTime(tsvitch::sec2Time(this->mpvCore->video_progress));
                 if (lastPlayedPosition <= 0) break;
                 if (abs(getRealDuration() - lastPlayedPosition) <= 5) {
@@ -1099,7 +1135,11 @@ void VideoView::registerMpvEvent() {
                 this->setProgress((float)mpvCore->playback_time / getRealDuration());
                 break;
             case MpvEventEnum::END_OF_FILE:
-
+                // A live channel has no end: the server closed the connection
+                if (this->isLiveMode) {
+                    this->reopenLive();
+                    break;
+                }
                 this->showOSD(false);
                 if (EXIT_FULLSCREEN_ON_END && closeOnEndOfFile && this->isFullscreen()) {
                     this->setFullScreen(false);

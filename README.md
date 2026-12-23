@@ -14,7 +14,7 @@ IPTV Player plays the channels, movies and series of an IPTV service that you al
 
 ## Features
 
-- **Live TV:** categories, channel logos, favorites, a now / next programme guide in the player, L and R to change the channel.
+- **Live TV:** categories, channel logos, favorites, a now / next programme guide in the player, L / R or ↑ / ↓ to change the channel.
 - **Movies and series:** poster grids with ratings and years, watched marks and progress bars, sorting (recently added, rating, name, year), search, and detail pages with the plot, cast, backdrop and a resume button.
 - **Discover:** a tab with the title of the week, this week's trending titles, recommendations
   after what you watched, new movies and series, genre tiles, collections (box office hits, all-time classics, based on
@@ -126,7 +126,7 @@ with very large lists.
 2. Pick the **IPTV mode**: *Xtream Codes* or *M3U8*.
 3. For Xtream Codes, enter the server address (for example `http://server.com:8080`), the username and the password.
    For M3U8, enter the playlist address.
-4. Go back to **Home** and open Live TV, Movies or Series.
+4. Go back to **Home**: Live TV opens, and L and R change to Movies and Series.
 
 The app is in English by default. The language can be changed in **Settings → UI → Language**.
 
@@ -138,8 +138,9 @@ The app is in English by default. The language can be changed in **Settings → 
 | B | Back | Back | Back |
 | X | Favorite | Favorite | |
 | Y | Search | Mark as watched | Show / hide controls |
-| L | Sort | Previous season | Previous channel |
-| R | Refresh | Next season | Next channel |
+| L / R | Live TV / Movies / Series | Previous / next season | Previous / next channel |
+| ZL | Sort | | |
+| ↑ / ↓ | Move | Move | Next / previous channel (live TV) |
 | ZR | Download | Download | Volume with ↑ / ↓ |
 | ← / → | Move | Move | Skip 10 s back / forward |
 | − | | | Video information |
@@ -165,7 +166,8 @@ cd iptv-player
 docker run --rm -v "$PWD:/data" devkitpro/devkita64 bash /data/scripts/build_switch.sh
 ```
 
-The result is `cmake-build-switch/iptv-player.nro`. Every push is also built by GitHub Actions.
+The result is `cmake-build-switch/iptv-player.nro`. Every push is also built by GitHub Actions. The script applies the
+changes of `patches/` to the borealis submodule first.
 
 The Discover tab and the genres need a [TMDB API key](https://developer.themoviedb.org/docs/getting-started):
 set `TMDB_API_KEY` for the build script (`docker run -e TMDB_API_KEY=...`). Without it they show only what the

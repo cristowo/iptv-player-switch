@@ -35,7 +35,8 @@
       "image": {
         "header": "Immagine",
         "texture": "Numero di cache texture immagini",
-        "threads": "Numero di thread caricamento immagini"
+        "threads": "Numero di thread caricamento immagini",
+        "on_card": "Conserva copertine e loghi sulla scheda SD (la volta dopo si caricano subito)"
       },
       "network": {
         "header": "Rete",
@@ -293,7 +294,20 @@
     },
     "cinema": {
       "tab": "Cinema"
-    }
+    },
+    "tab": {
+      "home": "Home",
+      "discover": "Scopri",
+      "favorites": "Preferiti",
+      "downloads": "Download",
+      "history": "Cronologia",
+      "settings": "Opzioni"
+    },
+    "search_all": "Tutte le liste",
+    "setup_title": "Aggiungi la tua lista TV",
+    "setup_text": "Inserisci il tuo account Xtream Codes o l'indirizzo della tua lista M3U in Impostazioni > IPTV.",
+    "setup_button": "Apri le impostazioni",
+    "load_error": "Impossibile caricare la lista. Controlla la connessione e il tuo account, poi premi Aggiorna.\n({})"
   },
   "dynamic": {
     "detail": "Dettaglio attività",
@@ -600,12 +614,8 @@
     "search_label": {
       "live": "Cerca canali",
       "movies": "Cerca film",
-      "series": "Cerca serie"
-    },
-    "refresh_label": {
-      "live": "Aggiorna canali",
-      "movies": "Aggiorna film",
-      "series": "Aggiorna serie"
+      "series": "Cerca serie",
+      "all": "Cerca ovunque"
     },
     "loading": {
       "title": {
@@ -620,19 +630,6 @@
       "retry": "Il provider è occupato. Nuovo tentativo tra {} s ({}/{})",
       "preparing": "Preparazione dell'elenco",
       "hint": "Gli elenchi grandi possono richiedere un minuto. Vengono salvati sulla scheda SD, così la prossima volta si aprono subito."
-    },
-    "hub": {
-      "waiting": "In attesa…",
-      "connecting": "Connessione…",
-      "downloading": "Download · {}",
-      "retry": "Nuovo tentativo tra {} s",
-      "preparing": "Preparazione…",
-      "failed": "Caricamento non riuscito",
-      "count": {
-        "live": "{} canali",
-        "movies": "{} film",
-        "series": "{} serie"
-      }
     }
   },
   "download": {

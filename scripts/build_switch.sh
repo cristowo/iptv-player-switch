@@ -8,6 +8,13 @@ BUILD_DIR=cmake-build-switch
 cd "$(dirname "$0")/.."
 git config --global --add safe.directory "$(pwd)" || true
 
+# Changes to borealis that are not in its repository yet (skipped when they are applied already)
+for PATCH in "$(pwd)"/patches/borealis-*.patch; do
+    git config --global --add safe.directory "$(pwd)/library/borealis" || true
+    git -C library/borealis apply --ignore-whitespace --reverse --check "${PATCH}" 2>/dev/null ||
+        git -C library/borealis apply --ignore-whitespace "${PATCH}"
+done
+
 # The prebuilt libraries of wiliwili: mpv 0.36 and FFmpeg 6.1 with OpenGL
 BASE_URL="https://github.com/xfangfang/wiliwili/releases/download/v0.1.0/"
 PKGS=(

@@ -35,7 +35,8 @@
       "image": {
         "header": "Görseller",
         "texture": "Görsel önbelleği (doku sayısı)",
-        "threads": "Görsel indirme iş parçacığı sayısı"
+        "threads": "Görsel indirme iş parçacığı sayısı",
+        "on_card": "Afiş ve logoları SD kartta sakla (sonraki sefer hemen yüklenir)"
       },
       "network": {
         "header": "Ağ",
@@ -281,7 +282,20 @@
     },
     "cinema": {
       "tab": "Sinema"
-    }
+    },
+    "tab": {
+      "home": "Ana Sayfa",
+      "discover": "Keşfet",
+      "favorites": "Favoriler",
+      "downloads": "İndirilenler",
+      "history": "Geçmiş",
+      "settings": "Ayarlar"
+    },
+    "search_all": "Tüm listeler",
+    "setup_title": "TV listeni ekle",
+    "setup_text": "Ayarlar > IPTV bölümünde Xtream Codes hesabını veya M3U listenin adresini gir.",
+    "setup_button": "Ayarları aç",
+    "load_error": "Liste yüklenemedi. Bağlantını ve hesabını kontrol et, sonra Yenile'ye bas.\n({})"
   },
   "dynamic": {
     "detail": "Etkinlik ayrıntısı",
@@ -588,12 +602,8 @@
     "search_label": {
       "live": "Kanal ara",
       "movies": "Film ara",
-      "series": "Dizi ara"
-    },
-    "refresh_label": {
-      "live": "Kanalları yenile",
-      "movies": "Filmleri yenile",
-      "series": "Dizileri yenile"
+      "series": "Dizi ara",
+      "all": "Hepsinde ara"
     },
     "loading": {
       "title": {
@@ -608,19 +618,6 @@
       "retry": "Sağlayıcı meşgul. {} sn sonra yeniden denenecek ({}/{})",
       "preparing": "Liste hazırlanıyor",
       "hint": "Büyük listeler bir dakika kadar sürebilir. Liste karta kaydedilir; bir dahaki sefere hemen açılır."
-    },
-    "hub": {
-      "waiting": "Sırada…",
-      "connecting": "Bağlanılıyor…",
-      "downloading": "İniyor · {}",
-      "retry": "{} sn sonra yeniden denenecek",
-      "preparing": "Hazırlanıyor…",
-      "failed": "Yüklenemedi",
-      "count": {
-        "live": "{} kanal",
-        "movies": "{} film",
-        "series": "{} dizi"
-      }
     }
   },
   "download": {

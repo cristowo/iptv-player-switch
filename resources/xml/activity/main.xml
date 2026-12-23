@@ -9,42 +9,43 @@
         <AutoTabFrame
                 id="main/tabFrame"
                 grow="1"
-                tabBackgroundColor="@theme/color/grey_1"
+                tabBackgroundColor="@theme/brls/sidebar/background"
                 tabItemActiveTextColor="@theme/color/tsvitch"
                 disableNavigationDown="true"
                 defaultTab="0"
+                sidebarWidth="124"
                 sidebarPosition="left">
 
-            <Tab label=""
-                 fontSize="18"
+            <Tab label="@i18n/tsvitch/home/tab/home"
+                 fontSize="13"
                  icon="@res/svg/ico-home.svg"
                  iconActivate="@res/svg/ico-home-activate.svg">
                 <HomeLive/>
             </Tab>
 
-            <Tab label=""
-                 fontSize="18"
+            <Tab label="@i18n/tsvitch/home/tab/discover"
+                 fontSize="13"
                  icon="@res/svg/ico-discover.svg"
                  iconActivate="@res/svg/ico-discover-activate.svg">
                 <HomeDiscover/>
             </Tab>
 
-            <Tab label=""
-                 fontSize="18"
+            <Tab label="@i18n/tsvitch/home/tab/favorites"
+                 fontSize="13"
                  icon="@res/svg/ico-favorites.svg"
                  iconActivate="@res/svg/ico-favorites-activate.svg">
                 <HomeFavorites/>
             </Tab>
 
-            <Tab label=""
-                 fontSize="18"
+            <Tab label="@i18n/tsvitch/home/tab/downloads"
+                 fontSize="13"
                  icon="@res/svg/ico-downloads.svg"
                  iconActivate="@res/svg/ico-downloads-activate.svg">
                 <HomeDownloads/>
             </Tab>
 
-            <Tab label=""
-                 fontSize="18"
+            <Tab label="@i18n/tsvitch/home/tab/history"
+                 fontSize="13"
                  focusDown="main/setting"
                  icon="@res/svg/ico-history.svg"
                  iconActivate="@res/svg/ico-history-activate.svg">
@@ -53,7 +54,8 @@
         </AutoTabFrame>
         <brls:Box
                 wireframe="false"
-                width="100"
+                width="124"
+                paddingLeft="12"
                 axis="column"
                 justifyContent="center"
                 alignItems="center"
@@ -63,13 +65,24 @@
             <CustomButton
                     id="main/setting"
                     focusable="true"
-                    highlightCornerRadius="50"
-                    cornerRadius="50"
+                    axis="column"
+                    width="104"
+                    paddingTop="8"
+                    paddingBottom="8"
+                    justifyContent="center"
+                    alignItems="center"
+                    highlightCornerRadius="8"
+                    cornerRadius="8"
                     wireframe="false">
                 <SVGImage
-                        width="48"
-                        height="48"
+                        width="34"
+                        height="34"
                         SVG="@res/svg/ico-setting.svg"/>
+                <brls:Label
+                        fontSize="13"
+                        marginTop="3"
+                        singleLine="true"
+                        text="@i18n/tsvitch/home/tab/settings"/>
             </CustomButton>
         </brls:Box>
     </brls:Box>

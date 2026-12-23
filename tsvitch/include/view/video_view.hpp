@@ -1,5 +1,7 @@
 #pragma once
 
+#include <chrono>
+
 #include <borealis/core/bind.hpp>
 #include <borealis/core/box.hpp>
 #include <borealis/core/application.hpp>
@@ -202,6 +204,9 @@ public:
 
     void setOnEndCallback(std::function<void()> callback);
 
+    /// Up and Down on the picture call it with 1 and -1 (live channels)
+    void setChannelCallback(std::function<void(int)> callback);
+
     void setOnLiveBehindChanged(std::function<void(bool)> cb);
     void goLive();
     bool isLiveBehind() const;
@@ -259,6 +264,10 @@ private:
     std::function<void()> customToggleAction = nullptr;
     brls::InputManager* input;
     std::function<void()> onEndCallback = nullptr;
+
+    std::function<void(int)> channelCallback = nullptr;
+    brls::Time lastChannelStep               = 0;
+    bool stepChannel(int step);
     NVGcolor bottomBarColor             = brls::Application::getTheme().getColor("color/tsvitch");
 
     BRLS_BIND(brls::Label, videoTitleLabel, "video/osd/title");
@@ -341,6 +350,13 @@ private:
     std::string lastUrlExtra;
     int openRetries        = 0;
     size_t openRetryIter   = 0;
+
+    // Reopening a live channel that the server closed while it played
+    static constexpr int MAX_LIVE_DROPS = 5;
+    int liveDrops                       = 0;
+    std::chrono::steady_clock::time_point loadedAt;
+    void reopenLive();
+    void showPlayError();
 
     void requestBrightness(float brightness);
     float brightness_init = 0.0f;

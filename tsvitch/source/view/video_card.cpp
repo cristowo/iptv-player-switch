@@ -46,20 +46,14 @@ void RecyclingGridItemLiveVideoCard::setChannel(tsvitch::LiveM3u8 liveData, bool
         this->boxHint->setVisibility(showGroup ? brls::Visibility::VISIBLE : brls::Visibility::GONE);
     }
 
-    bool isFavorite = FavoriteManager::get()->isFavorite(liveData);
-
-    if (isFavorite) {
-        this->svgFavoriteIcon->setImageFromSVGRes("svg/ico-favorites-activate.svg");
-        this->svgFavoriteIcon->setVisibility(brls::Visibility::VISIBLE);
-    } else
-        this->svgFavoriteIcon->setVisibility(brls::Visibility::GONE);
+    this->setFavoriteIcon(FavoriteManager::get()->isFavorite(liveData));
     this->showWatchState();
 }
 
 void RecyclingGridItemLiveVideoCard::loadPicture() {
     if (pictureLoaded) return;
     pictureLoaded = true;
-    ImageHelper::with(this->picture)->load(ImageHelper::smallPoster(liveData.logo));
+    ImageHelper::with(this->picture)->load(ImageHelper::smallPoster(liveData.logo), ImageHelper::CARD_PICTURE);
 }
 
 void RecyclingGridItemLiveVideoCard::releasePicture() {
@@ -85,8 +79,13 @@ void RecyclingGridItemLiveVideoCard::showWatchState() {
 
 void RecyclingGridItemLiveVideoCard::refreshWatchStates(RecyclingGrid* grid) {
     if (!grid) return;
-    for (auto* cell : grid->getGridItems())
-        if (auto* card = dynamic_cast<RecyclingGridItemLiveVideoCard*>(cell)) card->showWatchState();
+    for (auto* cell : grid->getGridItems()) {
+        auto* card = dynamic_cast<RecyclingGridItemLiveVideoCard*>(cell);
+        if (!card) continue;
+        card->showWatchState();
+        // The information screen adds and removes favorites too
+        card->setFavoriteIcon(FavoriteManager::get()->isFavorite(card->liveData));
+    }
 }
 
 tsvitch::LiveM3u8 RecyclingGridItemLiveVideoCard::getChannel() { return this->liveData; }

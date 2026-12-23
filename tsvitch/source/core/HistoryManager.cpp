@@ -1,5 +1,6 @@
 #include "core/HistoryManager.hpp"
 #include "utils/config_helper.hpp"
+#include "utils/atomic_file.hpp"
 #include <fstream>
 #include <filesystem>
 #include <nlohmann/json.hpp>
@@ -55,10 +56,11 @@ void HistoryManager::clearAll() {
 
 void HistoryManager::save() const {
     json j = ring_;
-    std::ofstream(file_) << j.dump(2);
+    tsvitch::writeFileAtomic(file_, j.dump(2));
 }
 
 void HistoryManager::load() {
+    tsvitch::recoverFile(file_);
     std::ifstream in{file_};
     if (!in) return;
     json j = json::parse(in, nullptr, false);

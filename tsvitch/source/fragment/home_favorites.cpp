@@ -216,7 +216,6 @@ void HomeFavorites::buildKindChips() {
                 auto* label = new brls::Label();
                 label->setFontSize(17);
                 label->setSingleLine(true);
-                label->setTextColor(nvgRGB(255, 255, 255));
                 chip->addView(label);
                 chip->registerClickAction([this, kind](brls::View*) {
                     this->showKind(kind);
@@ -236,13 +235,11 @@ void HomeFavorites::buildKindChips() {
 }
 
 void HomeFavorites::updateKindChips() {
-    static const NVGcolor selected   = nvgRGB(255, 145, 0);
-    static const NVGcolor other      = nvgRGBA(255, 255, 255, 38);
     static const char* const names[] = {"tsvitch/xtream/content/live", "tsvitch/xtream/content/movies",
                                         "tsvitch/xtream/content/series"};
     for (const auto& chip : kindChips) {
         chip.label->setText(fmt::format("{} ({})", brls::getStr(names[chip.kind]), this->favoritesOf(chip.kind).size()));
-        chip.button->setBackgroundColor(chip.kind == lastKind ? selected : other);
+        chip.button->setChosen(chip.kind == lastKind);
         if (chip.kind == lastKind && chipRow) chipRow->selected = chip.button;
     }
 }

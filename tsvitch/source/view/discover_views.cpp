@@ -63,7 +63,7 @@ brls::Label* makeLabel(float size, NVGcolor color, const std::string& text) {
 
 // PictureSet
 
-PictureSet::PictureSet(std::vector<std::string> urls) : urls(std::move(urls)) {}
+PictureSet::PictureSet(std::vector<std::string> urls, int maxSide) : urls(std::move(urls)), maxSide(maxSide) {}
 
 PictureSet::~PictureSet() {
     this->release();
@@ -82,7 +82,7 @@ void PictureSet::load() {
     if (images.empty())
         for (size_t i = 0; i < urls.size(); i++) images.push_back(new brls::Image());
     for (size_t i = 0; i < urls.size(); i++)
-        if (!urls[i].empty()) ImageHelper::with(images[i])->load(urls[i]);
+        if (!urls[i].empty()) ImageHelper::with(images[i])->load(urls[i], maxSide);
 }
 
 void PictureSet::release() {
@@ -177,9 +177,9 @@ void DiscoverHero::draw(NVGcontext* vg, float x, float y, float width, float hei
             this->setVisibleOnScreen(near);
         });
     }
-    NVGcolor background = brls::Application::getTheme().getColor("brls/background");
+    NVGcolor background = brls::Application::getTheme().getColor("brls/clear");
     fillRounded(vg, x, y, width, height, 16,
-                nvgLinearGradient(vg, x, y, x + width, y + height, a(nvgRGB(38, 40, 48)), a(nvgRGB(18, 19, 24))));
+                nvgLinearGradient(vg, x, y, x + width, y + height, a(nvgRGB(34, 34, 34)), a(nvgRGB(14, 14, 14))));
     backdrop.draw(vg, 0, x, y, width, height, 16, this->alpha);
     // The text stays readable over any picture: a shade from the left and one from the bottom
     fillRounded(vg, x, y, width, height, 16,
@@ -271,7 +271,7 @@ std::vector<std::string> coverUrls(const tsvitch::discover::Collection& collecti
 }  // namespace
 
 CoverCard::CoverCard(const tsvitch::discover::Collection& collection, std::function<void()> onClick)
-    : colorA(rgb(collection.colorA)), colorB(rgb(collection.colorB)), posters(coverUrls(collection)) {
+    : colorA(rgb(collection.colorA)), colorB(rgb(collection.colorB)), posters(coverUrls(collection), ImageHelper::CARD_PICTURE) {
     this->setFocusable(true);
     this->setWidth(WIDTH);
     this->setHeight(HEIGHT);

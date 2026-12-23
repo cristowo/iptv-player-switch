@@ -1,6 +1,6 @@
 <brls:AppletFrame
         iconInterpolation="linear"
-        backgroundColor="@theme/brls/background"
+        backgroundColor="@theme/brls/clear"
         headerHidden="true"
         footerHidden="true">
     <brls:Box

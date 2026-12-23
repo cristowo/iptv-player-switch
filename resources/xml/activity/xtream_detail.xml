@@ -1,6 +1,6 @@
 <brls:AppletFrame
         iconInterpolation="linear"
-        backgroundColor="@theme/brls/background"
+        backgroundColor="@theme/brls/clear"
         headerHidden="true"
         footerHidden="false">
 
@@ -23,7 +23,7 @@
                 positionTop="0"
                 width="100%"
                 height="100%"
-                color="#16171BE0"/>
+                color="#000000D8"/>
 
         <brls:Box
                 width="100%"
@@ -64,7 +64,7 @@
                     width="250"
                     marginTop="14"
                     fontSize="15"
-                    textColor="#B4B9C2"/>
+                    textColor="#A8A8A8"/>
         </brls:Box>
 
         <brls:Box
@@ -82,7 +82,7 @@
                     id="detail/subtitle"
                     fontSize="16"
                     marginTop="4"
-                    textColor="#B4B9C2"
+                    textColor="#A8A8A8"
                     visibility="gone"/>
             <brls:Box
                     axis="row"
@@ -126,7 +126,7 @@
                 <brls:Label
                         id="detail/meta"
                         fontSize="17"
-                        textColor="#C8CCD2"/>
+                        textColor="#D0D0D0"/>
             </brls:Box>
 
             <brls:Box
@@ -148,7 +148,7 @@
                     <brls:Label
                             id="detail/play/label"
                             fontSize="18"
-                            textColor="#FFFFFF"/>
+                            textColor="#000000"/>
                 </CustomButton>
                 <CustomButton
                         id="detail/restart"
@@ -240,7 +240,7 @@
                 <TextBox
                         id="detail/plot"
                         fontSize="17"
-                        textColor="#E6E8EB"
+                        textColor="#E8E8E8"
                         lineHeight="1.35"
                         maxRows="7"
                         width="100%"/>
@@ -250,14 +250,14 @@
                         marginTop="14"
                         maxRows="1"
                         width="100%"
-                        textColor="#B4B9C2"/>
+                        textColor="#A8A8A8"/>
                 <TextBox
                         id="detail/cast"
                         fontSize="15"
                         marginTop="6"
                         maxRows="2"
                         width="100%"
-                        textColor="#B4B9C2"/>
+                        textColor="#A8A8A8"/>
             </ExpandableBox>
 
             <!-- From TMDB (movies): similar titles of the catalogue -->

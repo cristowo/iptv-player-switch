@@ -18,6 +18,8 @@ public:
 
     void resetSettingIcon();
 
+    void openSettings();
+
     ~MainActivity() override;
     
 

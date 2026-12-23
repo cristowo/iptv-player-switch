@@ -75,7 +75,7 @@ void DiscoverListActivity::onContentAvailable() {
         return true;
     });
     sortButton->addGestureRecognizer(new brls::TapGestureRecognizer(sortButton));
-    this->registerAction("tsvitch/xtream/sort/title"_i18n, brls::BUTTON_LB, [this](brls::View*) {
+    this->registerAction("tsvitch/xtream/sort/title"_i18n, brls::BUTTON_LT, [this](brls::View*) {
         this->pickSort();
         return true;
     });

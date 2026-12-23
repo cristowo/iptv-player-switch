@@ -130,6 +130,10 @@ enum class SettingItem {
     XTREAM_AUTO_REFRESH,
     // The discovery screen and the genre pages ask TMDB (themoviedb.org) about the catalogue (on by default)
     TMDB_ENABLED,
+    // The search looks in channels, movies and series at once (off by default)
+    SEARCH_EVERYWHERE,
+    // Covers and logos are kept on the SD card (on by default)
+    PICTURES_ON_CARD,
     // Rows of the discovery screen the user hid: their ids separated by commas
     DISCOVER_HIDDEN,
 

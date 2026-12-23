@@ -1,0 +1,13 @@
+diff --git a/library/lib/platforms/switch/switch_video.cpp b/library/lib/platforms/switch/switch_video.cpp
+index 7fb0663..68901f4 100644
+--- a/library/lib/platforms/switch/switch_video.cpp
++++ b/library/lib/platforms/switch/switch_video.cpp
+@@ -142,7 +142,7 @@ void SwitchVideoContext::recordStaticCommands()
+ 
+     // Clear the color and depth buffers
+     Theme theme              = Application::getTheme();
+-    NVGcolor backgroundColor = theme["brls/background"];
++    NVGcolor backgroundColor = theme["brls/clear"];
+     this->cmdbuf.clearColor(0, DkColorMask_RGBA, backgroundColor.r, backgroundColor.g, backgroundColor.b, 1.0f);
+ 
+     this->cmdbuf.clearDepthStencil(true, 1.0f, 0xFF, 0);

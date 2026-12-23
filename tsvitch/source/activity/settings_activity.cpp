@@ -511,6 +511,12 @@ void SettingsActivity::onContentAvailable() {
                               ImageHelper::setRequestThreads(threadOption.rawOptionList[data]);
                           });
 
+    btnPicturesOnCard->init("tsvitch/setting/app/image/on_card"_i18n, conf.getBoolOption(SettingItem::PICTURES_ON_CARD),
+                            [](bool value) {
+                                ProgramConfig::instance().setSettingItem(SettingItem::PICTURES_ON_CARD, value);
+                                ImageHelper::setSaveOnCard(value);
+                            });
+
     selectorInmemory->init("tsvitch/setting/app/playback/in_memory_cache"_i18n,
 #ifdef __PSV__
                            {"0MB (" + "hints/off"_i18n + ")", "1MB", "5MB", "10MB"},

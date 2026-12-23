@@ -1,6 +1,7 @@
 #include "core/FavoriteManager.hpp"
 #include "core/Catalog.hpp"
 #include "utils/config_helper.hpp"
+#include "utils/atomic_file.hpp"
 #include <fstream>
 #include <iostream>
 
@@ -75,20 +76,30 @@ void FavoriteManager::convertEpisodes() {
 
 void FavoriteManager::save() const {
     json j = set_;
-    std::ofstream(file_) << j.dump(2);
+    tsvitch::writeFileAtomic(file_, j.dump(2));
 }
 
 void FavoriteManager::load() {
-    if (std::ifstream in{file_}; in) {
-        json j; in >> j;
+    tsvitch::recoverFile(file_);
+    std::ifstream in{file_};
+    if (!in) return;
+    try {
+        json j;
+        in >> j;
         set_ = j.get<decltype(set_)>();
-        
-        // Popola la cache urlCache_ per O(1) lookups
-        urlCache_.clear();
-        for (const auto& channel : set_) {
-            urlCache_.insert(channel.url);
-        }
+    } catch (const std::exception& e) {
+        // Kept aside, not overwritten by the next favorite. Without this the app closed at every start.
+        brls::Logger::error("FavoriteManager: damaged favorites: {}", e.what());
+        in.close();
+        set_.clear();
+        std::error_code ec;
+        auto damaged = file_;
+        damaged += ".damaged";
+        std::filesystem::remove(damaged, ec);
+        std::filesystem::rename(file_, damaged, ec);
     }
+    urlCache_.clear();
+    for (const auto& channel : set_) urlCache_.insert(channel.url);
 }
 std::vector<tsvitch::LiveM3u8> FavoriteManager::getFavorites() const {
     return std::vector<tsvitch::LiveM3u8>(set_.begin(), set_.end());

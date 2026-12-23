@@ -26,6 +26,7 @@
 #include "utils/thread_helper.hpp"
 #include "utils/image_helper.hpp"
 #include "utils/config_helper.hpp"
+#include "utils/atomic_file.hpp"
 #include "utils/text_fold.hpp"
 #include "utils/crash_helper.hpp"
 #include "utils/vibration_helper.hpp"
@@ -103,7 +104,7 @@ std::unordered_map<SettingItem, ProgramOption> ProgramConfig::SETTING_MAP = {
       },
       {},
       0}},
-    {SettingItem::APP_THEME, {"app_theme", {"auto", "light", "dark"}, {}, 0}},
+    {SettingItem::APP_THEME, {"app_theme", {"auto", "light", "dark"}, {}, 2}},
     {SettingItem::APP_RESOURCES, {"app_resources", {}, {}, 0}},
     {SettingItem::APP_UI_SCALE,
      {"app_ui_scale",
@@ -165,8 +166,9 @@ std::unordered_map<SettingItem, ProgramOption> ProgramConfig::SETTING_MAP = {
 #if defined(__PSV__)
     {SettingItem::PLAYER_INMEMORY_CACHE, {"player_inmemory_cache", {"0MB", "1MB", "5MB", "10MB"}, {0, 1, 5, 10}, 0}},
 #elif defined(__SWITCH__)
+    // Without a buffer every hiccup of the network stops the picture
     {SettingItem::PLAYER_INMEMORY_CACHE,
-     {"player_inmemory_cache", {"0MB", "10MB", "20MB", "50MB", "100MB"}, {0, 10, 20, 50, 100}, 0}},
+     {"player_inmemory_cache", {"0MB", "10MB", "20MB", "50MB", "100MB"}, {0, 10, 20, 50, 100}, 2}},
 #else
     {SettingItem::PLAYER_INMEMORY_CACHE,
      {"player_inmemory_cache", {"0MB", "10MB", "20MB", "50MB", "100MB"}, {0, 10, 20, 50, 100}, 1}},
@@ -248,6 +250,8 @@ std::unordered_map<SettingItem, ProgramOption> ProgramConfig::SETTING_MAP = {
     {SettingItem::XTREAM_ACCOUNT_CHECKED, {"xtream_account_checked", {}, {}, 0}},
     {SettingItem::XTREAM_AUTO_REFRESH, {"xtream_auto_refresh", {}, {}, 0}},
     {SettingItem::TMDB_ENABLED, {"tmdb_enabled", {}, {}, 1}},
+    {SettingItem::SEARCH_EVERYWHERE, {"search_everywhere", {}, {}, 0}},
+    {SettingItem::PICTURES_ON_CARD, {"pictures_on_card", {}, {}, 1}},
     {SettingItem::DISCOVER_HIDDEN, {"discover_hidden", {}, {}, 0}},
 };
 
@@ -342,6 +346,7 @@ void ProgramConfig::load() {
     this->importLegacyConfig();
     const std::string path = this->getConfigDir() + "/" + CONFIG_FILE;
 
+    tsvitch::recoverFile(path);
     std::ifstream readFile(path);
     if (readFile) {
         try {
@@ -419,6 +424,7 @@ void ProgramConfig::load() {
     VibrationHelper::GAMEPAD_VIBRATION = getBoolOption(SettingItem::GAMEPAD_VIBRATION);
 
     ImageHelper::REQUEST_THREADS = getIntOption(SettingItem::IMAGE_REQUEST_THREADS);
+    if (!getBoolOption(SettingItem::PICTURES_ON_CARD)) ImageHelper::setSaveOnCard(false);
 
     brls::Application::setFPSStatus(!getBoolOption(SettingItem::HIDE_FPS));
 
@@ -485,7 +491,7 @@ void ProgramConfig::load() {
             brls::Application::setSwapInputKeys(!brls::Application::isSwapInputKeys());
         }
 
-        std::string themeData = getSettingItem(SettingItem::APP_THEME, std::string{"auto"});
+        std::string themeData = getSettingItem(SettingItem::APP_THEME, std::string{"dark"});
         if (themeData == "light") {
             brls::Application::getPlatform()->setThemeVariant(brls::ThemeVariant::LIGHT);
         } else if (themeData == "dark") {
@@ -495,6 +501,9 @@ void ProgramConfig::load() {
 #if defined(__PSV__) || defined(PS4)
         brls::TextureCache::instance().cache.setCapacity(1);
 #else
+        // Added to the number in the settings. Pictures nobody shows are read again from the card in a moment, so
+        // few stay in memory (600 of them took over 300 MB)
+        brls::TextureCache::instance().cache.DEFAULT_CAPACITY = 50;
         brls::TextureCache::instance().cache.setCapacity(getSettingItem(SettingItem::TEXTURE_CACHE_NUM, 200));
 #endif
 
@@ -614,13 +623,10 @@ void ProgramConfig::save() {
     cpr::fs::create_directories(this->getConfigDir());
 #endif
     nlohmann::json content(*this);
-    std::ofstream writeFile(path);
-    if (!writeFile) {
+    if (!tsvitch::writeFileAtomic(path, content.dump(2))) {
         brls::Logger::error("Cannot write config to: {}", path);
         return;
     }
-    writeFile << content.dump(2);
-    writeFile.close();
     brls::Logger::info("Write config to: {}", path);
 }
 

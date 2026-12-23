@@ -6,12 +6,22 @@
 
 #include "utils/image_helper.hpp"
 #include "api/tsvitch/util/http.hpp"
+#include "api/tsvitch/util/md5.hpp"
+#include "utils/atomic_file.hpp"
+#include "utils/config_helper.hpp"
+#include "utils/picture.hpp"
 
 #ifdef USE_WEBP
 #include <webp/decode.h>
 #endif
 
+#include <algorithm>
 #include <atomic>
+#include <filesystem>
+#include <fstream>
+#include <memory>
+#include <mutex>
+#include <vector>
 
 /// Set when the app closes: pictures still loading stop at once
 static std::atomic<bool> stopping{false};
@@ -64,23 +74,20 @@ std::shared_ptr<ImageHelper> ImageHelper::with(brls::Image* view) {
     return item;
 }
 
-void ImageHelper::load(std::string url) {
+void ImageHelper::load(std::string url, int maxSide) {
     this->imageUrl = url;
+    this->maxSide  = maxSide;
+    // The same picture may be on a card and, bigger, on its information screen
+    this->cacheKey = maxSide > 0 ? url + "#" + std::to_string(maxSide) : url;
 
-    brls::Logger::verbose("load view: {} {}", (size_t)this->imageView, (size_t)this);
-
-    int tex = brls::TextureCache::instance().getCache(this->imageUrl);
+    int tex = brls::TextureCache::instance().getCache(this->cacheKey);
     if (tex > 0) {
-        brls::Logger::verbose("cache hit: {}", this->imageUrl);
         this->imageView->innerSetImage(tex);
         this->clean();
         return;
     }
 
-    brls::Logger::verbose("request Image 1: {} {}", this->imageUrl, this->isCancel);
     ImageThreadPool::instance().Submit([this]() {
-        brls::Logger::verbose("Submit view: {} {} {} {}", (size_t)this->imageView, (size_t)this, this->imageUrl,
-                              this->isCancel);
         if (this->isCancel) {
             this->clean();
             return;
@@ -89,96 +96,143 @@ void ImageHelper::load(std::string url) {
     });
 }
 
+namespace {
+
+constexpr size_t MAX_FILE_SIZE = 192 * 1024;  // bigger originals are not worth the space
+constexpr size_t KEY_SIZE      = 32;          // the md5 of the url, at the start of each file
+
+std::filesystem::path cacheDir() {
+    return std::filesystem::path(ProgramConfig::instance().getConfigDir()) / "cache" / "pictures";
+}
+
+/// 4096 places (16 folders of 256 files), chosen by the md5 of the url: a new picture replaces the one that had its
+/// place. The cache can never grow past that and needs no index and no cleaning; usually 100 MB or less.
+std::filesystem::path cacheFile(const std::string& key) { return cacheDir() / key.substr(0, 1) / key.substr(1, 2); }
+
+/// Connections to the picture servers: one is taken for a picture and given back, still open, for the next one.
+/// Not thread_local: the Switch does not construct those objects, and the first picture closed the app.
+/// Never destroyed: a picture may still be loading while the app closes.
+struct Sessions {
+    std::mutex mutex;
+    std::vector<std::unique_ptr<cpr::Session>> free;
+
+    static Sessions& instance() {
+        static auto* sessions = new Sessions();
+        return *sessions;
+    }
+
+    std::unique_ptr<cpr::Session> take() {
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+            if (!free.empty()) {
+                auto session = std::move(free.back());
+                free.pop_back();
+                return session;
+            }
+        }
+        return std::make_unique<cpr::Session>();
+    }
+
+    void give(std::unique_ptr<cpr::Session> session) {
+        std::lock_guard<std::mutex> lock(mutex);
+        free.push_back(std::move(session));
+    }
+};
+
+}  // namespace
+
+void ImageHelper::setSaveOnCard(bool save) {
+    saveOnCard = save;
+    if (save) return;
+    brls::async([]() {
+        std::error_code ec;
+        std::filesystem::remove_all(cacheDir(), ec);
+    });
+}
+
+std::string ImageHelper::fetch() {
+    std::string key = websocketpp::md5::md5_hash_hex(this->imageUrl);
+    auto file       = cacheFile(key);
+    if (saveOnCard) {
+        if (std::ifstream in{file, std::ios::binary | std::ios::ate}; in) {
+            auto size = static_cast<size_t>(std::max<std::streamoff>(in.tellg(), 0));
+            std::string owner(KEY_SIZE, '\0');
+            in.seekg(0);
+            if (size > KEY_SIZE && in.read(&owner[0], KEY_SIZE) && owner == key) {
+                std::string data(size - KEY_SIZE, '\0');
+                if (in.read(&data[0], static_cast<std::streamsize>(data.size()))) return data;
+            }
+        }
+    }
+
+    auto session = Sessions::instance().take();
+    session->SetVerifySsl(tsvitch::HTTP::VERIFY);
+    session->SetProxies(tsvitch::HTTP::PROXIES);
+    session->SetUrl(cpr::Url{this->imageUrl});
+    session->SetTimeout(cpr::Timeout{20000});
+    session->SetConnectTimeout(cpr::ConnectTimeout{10000});
+    session->SetProgressCallback(cpr::ProgressCallback([this](...) -> bool { return !this->isCancel && !stopping; }));
+    cpr::Response r = session->Get();
+    Sessions::instance().give(std::move(session));
+    if (r.status_code != 200 || r.text.empty()) return "";
+    if (saveOnCard && r.text.size() <= MAX_FILE_SIZE) {
+        std::error_code ec;
+        std::filesystem::create_directories(file.parent_path(), ec);
+        // Two cards may ask for the same logo at once
+        static std::mutex writing;
+        std::lock_guard<std::mutex> lock(writing);
+        tsvitch::writeFileAtomic(file, key + r.text);
+    }
+    return std::move(r.text);
+}
+
 void ImageHelper::requestImage() {
-    brls::Logger::verbose("request Image 2: {} {}", this->imageUrl, this->isCancel);
-
-    cpr::Response r = cpr::Get(tsvitch::HTTP::VERIFY, tsvitch::HTTP::PROXIES, cpr::Url{this->imageUrl},
-                               cpr::Timeout{20000}, cpr::ConnectTimeout{10000},
-                               cpr::ProgressCallback([this](...) -> bool { return !this->isCancel && !stopping; }));
-
-    if (r.status_code != 200 || r.downloaded_bytes == 0 || this->isCancel) {
-        brls::Logger::verbose("request undone: {} {} {} {}", r.status_code, r.downloaded_bytes, this->isCancel,
-                              r.url.str());
-
+    std::string data = this->fetch();
+    if (data.empty() || this->isCancel) {
         this->clean();
         return;
     }
 
-    brls::Logger::verbose("load pic:{} size:{} bytes by{} to {} {}", r.url.str(), r.downloaded_bytes, (size_t)this,
-                          (size_t)this->imageView, this->imageView->describe());
-
-    uint8_t* imageData = nullptr;
-    int imageW = 0, imageH = 0;
-    bool isWebp = false;
-    int n = 0;
-
+    auto bytes = reinterpret_cast<const uint8_t*>(data.data());
+    int width = 0, height = 0;
+    auto picture = std::make_shared<tsvitch::Picture>();
 #ifdef USE_WEBP
-    if (imageUrl.size() > 5 && imageUrl.substr(imageUrl.size() - 5, 5) == ".webp") {
-        imageData = WebPDecodeRGBA((const uint8_t*)r.text.c_str(), (size_t)r.downloaded_bytes, &imageW, &imageH);
-        isWebp    = true;
-        n = 4;
-    } else {
+    // By content, not by name: many servers send webp under .jpg or without extension
+    if (data.size() > 12 && data.compare(0, 4, "RIFF") == 0 && data.compare(8, 4, "WEBP") == 0) {
+        uint8_t* pixels = WebPDecodeRGBA(bytes, data.size(), &width, &height);
+        *picture        = tsvitch::preparePicture(pixels, width, height, this->maxSide);
+        WebPFree(pixels);
+    } else
 #endif
-        imageData =
-            stbi_load_from_memory((unsigned char*)r.text.c_str(), (int)r.downloaded_bytes, &imageW, &imageH, &n, 4);
-#ifdef USE_WEBP
+    {
+        int channels    = 0;
+        uint8_t* pixels = stbi_load_from_memory(bytes, static_cast<int>(data.size()), &width, &height, &channels, 4);
+        *picture        = tsvitch::preparePicture(pixels, width, height, this->maxSide);
+        stbi_image_free(pixels);
     }
-#endif
+    if (picture->pixels.empty()) {
+        // Not a picture (an error page, or a damaged file): ask the server again next time
+        std::error_code ec;
+        std::filesystem::remove(cacheFile(websocketpp::md5::md5_hash_hex(this->imageUrl)), ec);
+        this->clean();
+        return;
+    }
 
-    // --- AGGIUNTA: crea bordo trasparente ---
-    int border = 1; // 1 pixel trasparente su ogni lato
-    uint8_t* paddedData = nullptr;
-    int paddedW = imageW + border * 2;
-    int paddedH = imageH + border * 2;
-    if (imageData) {
-        paddedData = (uint8_t*)calloc(paddedW * paddedH * 4, 1); // RGBA, già tutto trasparente
-        for (int y = 0; y < imageH; ++y) {
-            memcpy(
-                paddedData + ((y + border) * paddedW + border) * 4,
-                imageData + (y * imageW) * 4,
-                imageW * 4
-            );
+    brls::sync([this, picture]() {
+        auto& cache = brls::TextureCache::instance();
+        int tex     = cache.getCache(this->cacheKey);
+        if (tex <= 0) {
+            tex = nvgCreateImageRGBA(brls::Application::getNVGContext(), picture->width, picture->height, 0,
+                                     picture->pixels.data());
+            if (tex > 0) cache.addCache(this->cacheKey, tex);
         }
-    }
-    // ----------------------------------------
-
-    brls::sync([this, r, paddedData, paddedW, paddedH, imageData, isWebp]() {
-        int tex = brls::TextureCache::instance().getCache(this->imageUrl);
         if (tex > 0) {
-            brls::Logger::verbose("cache hit 2: {}", this->imageUrl);
-            // A view that was cleared or given another picture in the meantime keeps what it shows now
+            // A view that was cleared or given another picture in the meantime keeps what it shows now;
+            // the cache keeps this one for a later view and may drop it when full
             if (this->isCancel)
-                brls::TextureCache::instance().removeCache(tex);
+                cache.removeCache(tex);
             else
                 this->imageView->innerSetImage(tex);
-        } else {
-            NVGcontext* vg = brls::Application::getNVGContext();
-            if (paddedData) {
-                tex = nvgCreateImageRGBA(vg, paddedW, paddedH, 0, paddedData);
-            } else {
-                brls::Logger::error("Failed to load image: {}", this->imageUrl);
-            }
-
-            if (tex > 0) {
-                brls::TextureCache::instance().addCache(this->imageUrl, tex);
-                if (!this->isCancel) {
-                    brls::Logger::verbose("load image: {}", this->imageUrl);
-                    this->imageView->innerSetImage(tex);
-                } else {
-                    // Nobody shows it: the cache keeps it for a later view and may drop it when full
-                    brls::TextureCache::instance().removeCache(tex);
-                }
-            }
-        }
-        if (paddedData)
-            free(paddedData);
-        if (imageData) {
-#ifdef USE_WEBP
-            if (isWebp)
-                WebPFree(imageData);
-            else
-#endif
-                stbi_image_free(imageData);
         }
         this->clean();
     });

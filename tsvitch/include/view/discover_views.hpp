@@ -18,7 +18,8 @@
 /// and the view paints their textures. They load when the view comes near the screen and are freed far from it.
 class PictureSet {
 public:
-    explicit PictureSet(std::vector<std::string> urls);
+    /// maxSide: see ImageHelper::load
+    explicit PictureSet(std::vector<std::string> urls, int maxSide = 0);
     ~PictureSet();
 
     void load();
@@ -35,6 +36,7 @@ public:
 private:
     std::vector<std::string> urls;
     std::vector<brls::Image*> images;
+    int maxSide = 0;
     bool loaded = false;
 };
 

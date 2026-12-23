@@ -140,7 +140,7 @@ public:
         std::string rating = episode.item.rating > 0 ? fmt::format("★ {:.1f}", episode.item.rating) : "";
         meta->setText(joinParts({formatDuration(episode.duration), rating, episode.airDate}));
         plot->setText(episode.plot);
-        ImageHelper::with(still)->load(episode.item.logo);
+        ImageHelper::with(still)->load(episode.item.logo, ImageHelper::CARD_PICTURE);
         this->showWatchState();
     }
 
@@ -360,10 +360,10 @@ void XtreamDetailActivity::showAbout() {
     const std::string& directors = detail.director.empty() ? tmdbDirectors : detail.director;
     const std::string& names     = detail.cast.empty() ? tmdbCast : detail.cast;
     add(detail.title.empty() ? item.title : detail.title, 22, nvgRGB(255, 255, 255), 0);
-    add(detail.plot.empty() ? tmdbOverview : detail.plot, 17, nvgRGB(230, 232, 235), 14);
+    add(detail.plot.empty() ? tmdbOverview : detail.plot, 17, nvgRGB(232, 232, 232), 14);
     if (!directors.empty())
-        add(brls::getStr("tsvitch/detail/director", directors), 15, nvgRGB(180, 185, 194), 16);
-    if (!names.empty()) add(brls::getStr("tsvitch/detail/cast", names), 15, nvgRGB(180, 185, 194), 6);
+        add(brls::getStr("tsvitch/detail/director", directors), 15, nvgRGB(168, 168, 168), 16);
+    if (!names.empty()) add(brls::getStr("tsvitch/detail/cast", names), 15, nvgRGB(168, 168, 168), 6);
 
     // As tall as the text, at most what fits; a longer text scrolls with the D-pad
     YGNodeCalculateLayout(box->getYGNode(), width, YGUndefined, YGDirectionLTR);
@@ -615,12 +615,7 @@ void XtreamDetailActivity::buildSeasonButtons() {
 }
 
 void XtreamDetailActivity::updateSeasonButtons() {
-    static const NVGcolor selected = nvgRGB(255, 145, 0);
-    static const NVGcolor other    = nvgRGBA(255, 255, 255, 38);
-    for (size_t i = 0; i < seasonButtons.size(); i++) {
-        seasonButtons[i].first->setBackgroundColor(i == currentSeason ? selected : other);
-        seasonButtons[i].second->setTextColor(nvgRGB(255, 255, 255));
-    }
+    for (size_t i = 0; i < seasonButtons.size(); i++) seasonButtons[i].first->setChosen(i == currentSeason);
 }
 
 void XtreamDetailActivity::updatePlayButtons() {

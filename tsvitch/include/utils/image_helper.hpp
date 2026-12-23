@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <cpr/cpr.h>
 #include <ctime>
 #include <random>
@@ -24,7 +25,11 @@ public:
 
     static std::shared_ptr<ImageHelper> with(brls::Image* view);
 
-    void load(std::string url);
+    /// Longest side of a picture on a card: the widest card is 345 pixels wide on the TV
+    static constexpr int CARD_PICTURE = 360;
+
+    /// maxSide: longest side of the texture; bigger pictures are reduced to it (0 keeps their size)
+    void load(std::string url, int maxSide = 0);
 
     static void clear(brls::Image* view);
 
@@ -32,6 +37,9 @@ public:
 
     /// Called when the app closes: pictures still loading stop at once
     static void stopRequests();
+
+    /// Whether covers and logos are kept on the SD card for the next time; turning it off removes them
+    static void setSaveOnCard(bool save);
 
     /// TMDB pictures in the small size (w185) that a poster card needs; other urls stay as they are
     static std::string smallPoster(const std::string& url);
@@ -89,7 +97,13 @@ protected:
     void clean();
 
 private:
-    bool isCancel{};
+    /// The picture's file, from the card when it was shown before, otherwise from the server; empty when it fails
+    std::string fetch();
+
+    inline static std::atomic<bool> saveOnCard{true};
+    std::atomic<bool> isCancel{false};
+    int maxSide = 0;
+    std::string cacheKey;
     brls::Image* imageView;
     std::string imageUrl;
     Pool::iterator currentIter;

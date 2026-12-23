@@ -401,15 +401,15 @@ void MPVCore::init() {
         mpvSetOptionString(mpv, "hwdec", "no");
     }
 
-#if defined(__SWITCH__)
+    // Decoding straight into the memory of the renderer needs the UI thread, which may be waiting for mpv: both stop
     mpvSetOptionString(mpv, "vd-lavc-dr", "no");
+#if defined(__SWITCH__)
     mpvSetOptionString(mpv, "vd-lavc-threads", "4");
 
     mpvSetOptionString(mpv, "opengl-glfinish", "yes");
 #elif defined(PS4)
     mpvSetOptionString(mpv, "vd-lavc-threads", "6");
 #elif defined(__PSV__)
-    mpvSetOptionString(mpv, "vd-lavc-dr", "no");
     mpvSetOptionString(mpv, "vd-lavc-threads", "4");
 
     mpvSetOptionString(mpv, "video-latency-hacks", "yes");
@@ -804,7 +804,7 @@ void MPVCore::draw(brls::Rect area, float alpha) {
         if (rect.getWidth() < brls::Application::contentWidth) {
             auto *vg = brls::Application::getNVGContext();
             nvgBeginPath(vg);
-            nvgFillColor(vg, brls::Application::getTheme().getColor("brls/background"));
+            nvgFillColor(vg, brls::Application::getTheme().getColor("brls/clear"));
             nvgRect(vg, 0, 0, rect.getMinX(), brls::Application::contentHeight);
             nvgRect(vg, rect.getMaxX(), 0, brls::Application::contentWidth - rect.getMaxX(),
                     brls::Application::contentHeight);
@@ -913,6 +913,7 @@ void MPVCore::eventMainLoop() {
 
                 brls::Logger::info("========> MPV_EVENT_START_FILE");
                 videoFrameReady = false;
+                playback_time   = 0;  // the position of the previous video is not the position of this one
 
                 mpvCoreEvent.fire(MpvEventEnum::START_FILE);
 
@@ -964,6 +965,8 @@ void MPVCore::eventMainLoop() {
 
                         if (((mpv_event_property *)event->data)->data)
                             duration = *(int64_t *)((mpv_event_property *)event->data)->data;
+                        else
+                            duration = 0;
                         if (duration != 0) {
                             brls::Logger::debug("========> duration: {}", duration);
                             mpvCoreEvent.fire(MpvEventEnum::UPDATE_DURATION);

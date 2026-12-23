@@ -166,6 +166,8 @@ private:
 
     void queueReusableCell(RecyclingGridItem* cell);
 
+    void removeCell(RecyclingGridItem* cell);
+
     void itemsRecyclingLoop();
 
     void addCellAt(size_t index, bool downSide);

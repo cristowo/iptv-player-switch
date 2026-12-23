@@ -16,16 +16,22 @@
 
 #include <borealis/core/touch/tap_gesture.hpp>
 
+#include <algorithm>
+
 #include <borealis/core/thread.hpp>
+#include <borealis/views/dialog.hpp>
 
 #include "activity/main_activity.hpp"
 #include "api/tmdb.hpp"
 #include "core/Catalog.hpp"
+#include "core/DownloadManager.hpp"
 #include "utils/activity_helper.hpp"
 #include "utils/dialog_helper.hpp"
 #include "view/custom_button.hpp"
 #include "view/auto_tab_frame.hpp"
 #include "view/svg_image.hpp"
+
+using namespace brls::literals;
 
 MainActivity::MainActivity() {
     brls::Logger::info("MainActivity constructor called");
@@ -47,51 +53,29 @@ void MainActivity::onContentAvailable() {
             this->tabFrame->focusTab(3);  // Downloads: after Home, Discover and Favorites
         }
     }
-    this->registerAction(
-        "Settings", brls::ControllerButton::BUTTON_BACK,
-        [this](brls::View* view) -> bool {
-            Intent::openSettings([this]() {
-                // Check if settingBtn is still bound and valid
-                try {
-                    if (this->settingBtn.getView() && !this->settingBtn->isFocused()) {
-                        this->resetSettingIcon();
-                    }
-                } catch (...) {
-                    // Ignore any exceptions from accessing destroyed objects
-                }
-            });
-            return true;
-        },
-        true);
-
-    this->registerAction(
-        "Settings", brls::ControllerButton::BUTTON_START,
-        [this](brls::View* view) -> bool {
-            Intent::openSettings([this]() {
-                // Check if settingBtn is still bound and valid
-                try {
-                    if (this->settingBtn.getView() && !this->settingBtn->isFocused()) {
-                        this->resetSettingIcon();
-                    }
-                } catch (...) {
-                    // Ignore any exceptions from accessing destroyed objects
-                }
-            });
-            return true;
-        },
-        true);
+    for (auto button : {brls::BUTTON_BACK, brls::BUTTON_START})
+        this->registerAction(
+            "Settings", button,
+            [this](brls::View* view) -> bool {
+                this->openSettings();
+                return true;
+            },
+            true);
 
     this->settingBtn->registerClickAction([this](brls::View* view) -> bool {
-        Intent::openSettings([this]() {
-            // Check if settingBtn is still bound and valid
-            try {
-                if (this->settingBtn.getView() && !this->settingBtn->isFocused()) {
-                    this->resetSettingIcon();
-                }
-            } catch (...) {
-                // Ignore any exceptions from accessing destroyed objects
-            }
-        });
+        this->openSettings();
+        return true;
+    });
+
+    // The side menu is the last stop of B: it asks before the app closes
+    this->registerAction("hints/exit"_i18n, brls::BUTTON_B, [](brls::View* view) -> bool {
+        // A running download is paused when the app closes; it continues from the downloads screen later
+        DownloadItem active;
+        bool downloading = DownloadManager::instance().getActiveDownload(active);
+        auto dialog = new brls::Dialog(downloading ? "tsvitch/download/exit_warning"_i18n : "hints/exit_hint"_i18n);
+        dialog->addButton("hints/cancel"_i18n, []() {});
+        dialog->addButton("hints/ok"_i18n, []() { brls::Application::quit(); });
+        dialog->open();
         return true;
     });
 
@@ -143,6 +127,26 @@ void MainActivity::onContentAvailable() {
     brls::delay(12000, []() {
         Catalog::instance().ensureLoaded();
         tsvitch::TmdbService::instance().refresh();
+    });
+}
+
+void MainActivity::openSettings() {
+    Intent::openSettings([this]() {
+        if (!this->settingBtn->isFocused()) this->resetSettingIcon();
+        // The view that had the focus may be gone: another account loads other lists, and "Open settings" itself
+        // disappears once there is an account. No button would move the focus from there.
+        for (brls::View* view = brls::Application::getCurrentFocus(); view; view = view->getParent()) {
+            bool shown = view->getVisibility() == brls::Visibility::VISIBLE;
+            if (auto* parent = view->getParent(); shown && parent) {
+                auto& children = parent->getChildren();
+                shown          = std::find(children.begin(), children.end(), view) != children.end();
+            }
+            if (shown) continue;
+            brls::View* tab = this->tabFrame->getActiveTab();
+            brls::View* next = tab ? tab->getDefaultFocus() : nullptr;
+            brls::Application::giveFocus(next ? next : this->tabFrame->getSidebar()->getDefaultFocus());
+            return;
+        }
     });
 }
 

@@ -19,6 +19,9 @@ public:
 
     brls::Event<bool> *getFocusEvent();
 
+    /// For a button that picks what is shown (its first child is the label): orange while chosen
+    void setChosen(bool chosen);
+
     View *getNextFocus(brls::FocusDirection direction, View *currentView) override;
 
     void setCustomNavigation(std::function<brls::View *(brls::FocusDirection)> navigation);

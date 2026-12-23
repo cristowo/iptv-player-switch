@@ -73,13 +73,13 @@
                 id="episode/meta"
                 fontSize="14"
                 marginTop="3"
-                textColor="#B4B9C2"/>
+                textColor="#A8A8A8"/>
         <TextBox
                 id="episode/plot"
                 fontSize="14"
                 marginTop="4"
                 maxRows="2"
                 width="100%"
-                textColor="#B4B9C2"/>
+                textColor="#A8A8A8"/>
     </brls:Box>
 </brls:Box>
