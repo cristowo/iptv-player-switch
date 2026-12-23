@@ -46,7 +46,7 @@
                 paddingBottom="40" />
     </brls:ScrollingFrame>
 
-    <!-- Nothing to show yet: why, with a ring while something loads -->
+    <!-- Nothing to show yet: why, with the mascot -->
     <brls:Box
             id="discover/message"
             positionType="absolute"
@@ -58,10 +58,10 @@
             justifyContent="center"
             alignItems="center"
             visibility="gone">
-        <LoadingRing
-                id="discover/message/ring"
-                width="54"
-                height="54"
+        <Mascot
+                id="discover/message/mascot"
+                width="156"
+                height="130"
                 marginBottom="20" />
         <brls:Label
                 id="discover/message/label"

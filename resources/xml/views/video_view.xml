@@ -219,19 +219,24 @@
         <brls:Box
                 axis="column"
                 alignItems="center"
+                paddingTop="16"
+                paddingBottom="16"
+                paddingLeft="28"
+                paddingRight="28"
+                cornerRadius="16"
+                backgroundColor="#000000A0"
                 id="video/osd/center/box">
-                <brls:ProgressSpinner
+                <Mascot
                         id="video/osd/loading"
-                        width="100"
-                        height="100" />
+                        width="144"
+                        height="120"
+                        marginBottom="12" />
                 <brls:Label
                         id="video/osd/center/label"
                         visibility="invisible"
-                        cornerRadius="4"
-                        backgroundColor="#000000A0"
                         textColor="#FFFFFF"
-                        fontSize="16"
-                        height="16"
+                        fontSize="18"
+                        height="22"
                         horizontalAlign="center"
                         verticalAlign="center" />
         </brls:Box>
@@ -384,7 +389,7 @@
                                 height="32"
                                 id="video/osd/hint/box">
                                 <brls:Label
-                                        id="video/osd/hint/label"
+                                        id="video/osd/hint/box/label"
                                         marginLeft="10"
                                         marginRight="10"
                                         marginTop="4"

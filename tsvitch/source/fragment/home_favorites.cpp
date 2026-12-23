@@ -177,6 +177,7 @@ void HomeFavorites::reload(size_t focus) {
         focus    = 0;
     }
     this->buildKindChips();
+    if (kinds.empty()) recyclingGrid->setEmpty("tsvitch/home/favorites_empty"_i18n);
     this->showKind(lastKind, focus);
 }
 

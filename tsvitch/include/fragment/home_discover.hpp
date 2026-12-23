@@ -11,6 +11,7 @@
 #include "view/auto_tab_frame.hpp"
 
 class LoadingRing;
+class MascotView;
 class ProgressLine;
 
 /// The discovery tab: a big title of the week, shelves of titles (continue watching, trending, for you, new...)
@@ -64,6 +65,6 @@ private:
     BRLS_BIND(brls::Label, statusLabel, "discover/status/label");
     BRLS_BIND(ProgressLine, statusBar, "discover/status/bar");
     BRLS_BIND(brls::Box, messageBox, "discover/message");
-    BRLS_BIND(LoadingRing, messageRing, "discover/message/ring");
+    BRLS_BIND(MascotView, messageMascot, "discover/message/mascot");
     BRLS_BIND(brls::Label, messageLabel, "discover/message/label");
 };

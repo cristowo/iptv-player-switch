@@ -16,6 +16,7 @@ def api(q, base):
     if a == "get_live_streams": return [{"num": i, "name": f"Canal {i:04d}", "stream_id": i, "stream_icon": f"{base}/img/l{i}.png", "category_id": "0" if i < 1200 else str(1 + i % 19)} for i in range(N["live"])]
     if a == "get_vod_streams": return [{"num": i, "name": f"Pelicula {i:04d} (20{i%25:02d})", "stream_id": 10000 + i, "stream_icon": f"{base}/img/p{i}.png", "category_id": str(i % 20), "rating": i % 10, "added": str(1700000000 + i), "container_extension": "mp4"} for i in range(N["vod"])]
     if a == "get_series": return [{"num": i, "name": f"Serie {i:03d}", "series_id": 50000 + i, "cover": f"{base}/img/p{5000+i}.png", "category_id": str(i % 20), "rating": 7, "genre": "Drama", "last_modified": "1700000000"} for i in range(N["series"])]
+    if a == "get_series_info": return {"info": {"name": "Serie"}, "episodes": {str(s): [{"id": str(60000 + s * 100 + e), "episode_num": e, "title": f"Serie S{s:02d}E{e:02d}", "container_extension": "mp4", "info": {}} for e in range(1, 5)] for s in (1, 2)}}
     if a == "get_short_epg": return {"epg_listings": []}
     return {"user_info": {"auth": 1, "status": "Active", "exp_date": "1900000000", "max_connections": "2", "active_cons": "0"}, "server_info": {}}
 class H(http.server.BaseHTTPRequestHandler):

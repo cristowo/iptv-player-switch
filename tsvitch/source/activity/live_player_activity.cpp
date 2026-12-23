@@ -104,13 +104,43 @@ void LiveActivity::onContentAvailable() {
         return true;
     });
 
-    this->video->registerAction("hints/toggle_favorite"_i18n, brls::BUTTON_X, [this](...) {
-        this->video->toggleFavorite();
+    this->video->registerAction("tsvitch/home/tab/settings"_i18n, brls::BUTTON_X, [this](...) {
+        if (this->video->isOSDLock())
+            this->video->toggleOSD();
+        else
+            this->video->openSetting();
         return true;
     });
 
-    // Up/Down and R/L change the channel on live TV only: on a movie R closed the player, and between episodes an
-    // accidental press changed the episode. At the ends of the channel list they do nothing.
+    // R/L between the episodes of a series: the first press says which one it is, the second one goes there (one
+    // accidental press changed the episode)
+    if (seriesPlaylist) {
+        auto step = [this](int step) {
+            if (this->isAd) return true;
+            size_t next = currentChannelIndex + step;  // before the first one it wraps to a huge number
+            if (this->video->isOSDLock()) {
+                this->video->toggleOSD();
+            } else if (next < channelList.size()) {
+                auto now = brls::getCPUTimeUsec();
+                if (next == episodeAsked && now - episodeAskedAt < 4000000) {
+                    episodeAsked = SIZE_MAX;
+                    this->video->clearHint();
+                    this->switchTo(next);
+                    this->video->showOSD(true);
+                } else {
+                    episodeAsked   = next;
+                    episodeAskedAt = now;
+                    this->video->showHint(brls::getStr("tsvitch/player/hint/episode_again",
+                                                       step > 0 ? "\uE0E5" : "\uE0E4", channelList[next].title));
+                }
+            }
+            return true;
+        };
+        this->video->registerAction("hints/next_channel"_i18n, brls::BUTTON_RB, [step](...) { return step(1); });
+        this->video->registerAction("hints/previous_channel"_i18n, brls::BUTTON_LB, [step](...) { return step(-1); });
+    }
+
+    // Up/Down and R/L change the channel on live TV. At the ends of the channel list they do nothing.
     if (liveData.type == 0) {
         auto step = [this](int step) {
             if (this->isAd) return;
@@ -123,6 +153,7 @@ void LiveActivity::onContentAvailable() {
             }
         };
         this->video->setChannelCallback(step);
+        this->showChannelNumber();
         this->video->registerAction("hints/next_channel"_i18n, brls::BUTTON_RB, [step](...) {
             step(1);
             return true;
@@ -313,6 +344,7 @@ void LiveActivity::switchTo(size_t index) {
     creditsAt           = -1;
     markedWatched       = false;
     this->video->setTitle(liveData.title);
+    this->showChannelNumber();
     this->video->setFavoriteIcon(FavoriteManager::get()->isFavorite(liveData));
     // The episode goes to the history, so the series screen offers the right one to continue
     if (liveData.type == 2 && !ProgramConfig::instance().isAdultCategory(liveData.groupTitle))
@@ -326,6 +358,12 @@ void LiveActivity::switchTo(size_t index) {
             this->startLive();
         }
     });
+}
+
+void LiveActivity::showChannelNumber() {
+    // The number of the provider, or the place in the list when it gives none
+    if (liveData.type == 0)
+        this->video->showChannelNumber(liveData.chno.empty() ? std::to_string(currentChannelIndex + 1) : liveData.chno);
 }
 
 bool LiveActivity::currentProgress(double& position, double& duration) {
@@ -470,10 +508,14 @@ void LiveActivity::detectContentType() {
     std::string hint;
     if (liveData.type == 0 && channelList.size() > 1)
         hint = brls::getStr("tsvitch/player/hint/channels", "\uE0E4 \uE0EC", "\uE0E5 \uE0EB");
+    else if (seriesPlaylist && channelList.size() > 1)
+        hint = brls::getStr("tsvitch/player/hint/episodes", "\uE0E4", "\uE0E5");
     if (!isLiveStream) {
         if (!hint.empty()) hint += "      ";
         hint += brls::getStr("tsvitch/player/hint/seek", "\uE0ED", "\uE0EE");
     }
+    if (!hint.empty()) hint += "      ";
+    hint += "\uE0E2  " + "tsvitch/home/tab/settings"_i18n;
     this->video->setOsdHint(hint);
 
     // Configura l'interfaccia in base al tipo di contenuto

@@ -46,11 +46,13 @@
 
                 <!-- Playback speed: movies and episodes only -->
                 <brls:Box
-                        id="setting/speed/box"
                         width="100%"
                         height="auto"
                         axis="column"
                         marginBottom="20px">
+                    <brls:BooleanCell
+                            id="setting/favorite"
+                            visibility="gone"/>
                     <SelectorCell
                             id="setting/speed"/>
                 </brls:Box>

@@ -69,6 +69,12 @@ PlayerSetting::PlayerSetting() {
         return true;
     });
 
+    // The button that opened the panel closes it too
+    this->registerAction("", brls::BUTTON_X, [](...) {
+        brls::Application::popActivity();
+        return true;
+    }, true);
+
     this->cancel->registerClickAction([](...) {
         brls::Application::popActivity();
         return true;
@@ -89,6 +95,11 @@ bool PlayerSetting::isTranslucent() { return true; }
 
 brls::View* PlayerSetting::getDefaultFocus() { return this->settings->getDefaultFocus(); }
 
+void PlayerSetting::showFavorite(bool favorite, const std::function<void(bool)>& onChange) {
+    btnFavorite->setVisibility(brls::Visibility::VISIBLE);
+    btnFavorite->init("hints/toggle_favorite"_i18n, favorite, onChange);
+}
+
 void PlayerSetting::setupSpeedSetting() {
     static const std::vector<double> speeds = {0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2};
     std::string decimal                    = "tsvitch/player/speed/decimal"_i18n;
@@ -106,7 +117,7 @@ void PlayerSetting::setupSpeedSetting() {
                    [](int selected) { MPVCore::instance().setSpeed(speeds[selected]); });
 }
 
-void PlayerSetting::hideSpeedSetting() { speedBox->setVisibility(brls::Visibility::GONE); }
+void PlayerSetting::hideSpeedSetting() { btnSpeed->setVisibility(brls::Visibility::GONE); }
 
 void PlayerSetting::setupTrackSetting() {
     // type: "audio" / "sub"; the chosen language is remembered for the next videos
@@ -116,7 +127,7 @@ void PlayerSetting::setupTrackSetting() {
         std::string selected = allowOff ? "hints/off"_i18n : "";
         for (const auto& track : tracks)
             if (track.selected) selected = describeTrack(track);
-        cell->setDetailText(tracks.empty() ? "tsvitch/player/tracks/none"_i18n : selected);
+        cell->setDetailText(selected.empty() || tracks.empty() ? "tsvitch/player/tracks/none"_i18n : selected);
         cell->registerClickAction([cell, title, type, allowOff](brls::View*) {
             auto tracks = MPVCore::instance().getTracks(type);
             if (tracks.empty()) return true;

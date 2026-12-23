@@ -13,6 +13,7 @@
 #include "utils/config_helper.hpp"
 #include "view/discover_views.hpp"
 #include "view/loading_ring.hpp"
+#include "view/mascot.hpp"
 #include "view/progress_line.hpp"
 
 using namespace brls::literals;
@@ -118,7 +119,7 @@ brls::View* HomeDiscover::getDefaultFocus() {
 void HomeDiscover::showMessage(const std::string& text, bool loading) {
     bool shown = loading || !text.empty();
     messageBox->setVisibility(shown ? brls::Visibility::VISIBLE : brls::Visibility::GONE);
-    messageRing->setVisibility(loading ? brls::Visibility::VISIBLE : brls::Visibility::GONE);
+    messageMascot->setMood(loading ? MascotView::Mood::SEARCHING : MascotView::Mood::SLEEPING);
     messageLabel->setText(text);
 }
 
@@ -284,8 +285,7 @@ void HomeDiscover::openCollection(const tsvitch::discover::Collection& collectio
 }
 
 void HomeDiscover::refreshCards() {
-    for (auto* child : content->getChildren())
-        if (auto* shelf = dynamic_cast<DiscoverShelfView*>(child)) shelf->refreshWatchStates();
+    refreshDiscoverCards(content);
     // What was watched moves between the shelves the next time the tab is shown
     dirty = true;
 }

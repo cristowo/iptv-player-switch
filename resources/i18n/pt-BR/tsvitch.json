@@ -292,6 +292,7 @@
       "settings": "Ajustes"
     },
     "search_all": "Todas as listas",
+    "favorites_empty": "Seus favoritos ficam aqui. Aperte X em um canal, filme ou série para adicionar.",
     "setup_title": "Adicione sua lista de TV",
     "setup_text": "Informe sua conta Xtream Codes ou o endereço da sua lista M3U em Configurações > IPTV.",
     "setup_button": "Abrir configurações",
@@ -548,6 +549,7 @@
       "sub_delay": "Atraso da legenda",
       "seconds": "{} s"
     },
+    "signal_lost": "Sinal perdido. Tentando de novo ({}/{})",
     "next_episode": {
       "title": "Próximo episódio",
       "countdown": "Começa em {} s",
@@ -559,6 +561,8 @@
     },
     "hint": {
       "channels": "{}  Canal anterior      {}  Próximo canal",
+      "episodes": "{}  Episódio anterior      {}  Próximo episódio",
+      "episode_again": "Aperte {} de novo: {}",
       "seek": "{} {}  10 s para trás / para frente"
     }
   },

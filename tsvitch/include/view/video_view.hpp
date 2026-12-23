@@ -10,8 +10,8 @@
 
 namespace brls {
 class Label;
-class ProgressSpinner;
 }  // namespace brls
+class MascotView;
 class MPVCore;
 class VideoProgressSlider;
 class SVGImage;
@@ -88,6 +88,12 @@ public:
     void toggleOSD();
 
     void showLoading();
+
+    // The signal was lost: the mascot gets dizzy and the text says that it tries again
+    void showSignalLost(int attempt, int attempts);
+
+    // A big channel number for some seconds, over a short burst of static like an old TV
+    void showChannelNumber(const std::string& number);
 
     void hideLoading();
 
@@ -184,6 +190,9 @@ public:
     void setFullScreen(bool fs);
 
     void toggleFavorite();
+
+    // The panel with the options of the player, over the picture
+    void openSetting();
 
     void setFavoriteCallback(std::function<void(bool)> callback);
 
@@ -286,7 +295,7 @@ private:
     BRLS_BIND(brls::Box, osdBottomBox, "video/osd/bottom/box");
 
     BRLS_BIND(brls::Box, osdCenterBox, "video/osd/center/box");
-    BRLS_BIND(brls::ProgressSpinner, osdSpinner, "video/osd/loading");
+    BRLS_BIND(MascotView, osdMascot, "video/osd/loading");
     BRLS_BIND(brls::Label, centerLabel, "video/osd/center/label");
 
     BRLS_BIND(brls::Box, osdCenterBox2, "video/osd/center/box2");
@@ -309,7 +318,7 @@ private:
 
     BRLS_BIND(SVGImage, btnSettingIcon, "video/osd/setting/icon");
 
-    BRLS_BIND(brls::Label, hintLabel, "video/osd/hint/label");
+    BRLS_BIND(brls::Label, hintLabel, "video/osd/hint/box/label");
     BRLS_BIND(brls::Box, hintBox, "video/osd/hint/box");
     BRLS_BIND(VideoProfile, videoProfile, "video/profile");
     BRLS_BIND(brls::Box, osdLockBox, "video/osd/lock/box");
@@ -356,6 +365,13 @@ private:
     int liveDrops                       = 0;
     std::chrono::steady_clock::time_point loadedAt;
     void reopenLive();
+    // Color bars instead of the picture, after the last try
+    bool noSignal = false;
+
+    std::string channelNumber;
+    brls::Time channelShownAt = 0;
+    int staticImage           = 0;
+    void drawChannelChange(NVGcontext* vg, float x, float y, float width, float height, float alpha);
     void showPlayError();
 
     void requestBrightness(float brightness);

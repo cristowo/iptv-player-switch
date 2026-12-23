@@ -26,10 +26,10 @@
             alignItems="center"
             justifyContent="center"
             visibility="gone">
-        <brls:Image
-                width="96"
-                height="96"
-                image="@res/svg/ico-downloads.svg"/>
+        <Mascot
+                mood="sleeping"
+                width="170"
+                height="142"/>
         <brls:Label
                 fontSize="24"
                 marginTop="20"

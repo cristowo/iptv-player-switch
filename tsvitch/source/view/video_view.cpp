@@ -2,7 +2,6 @@
 #include <limits>
 
 #include <borealis/views/label.hpp>
-#include <borealis/views/progress_spinner.hpp>
 #include <borealis/core/touch/tap_gesture.hpp>
 #include <borealis/core/thread.hpp>
 #include <borealis/views/slider.hpp>
@@ -21,6 +20,7 @@
 #include "fragment/player_setting.hpp"
 
 #include "view/video_view.hpp"
+#include "view/mascot.hpp"
 
 #include "view/video_progress_slider.hpp"
 #include "view/svg_image.hpp"
@@ -280,11 +280,7 @@ VideoView::VideoView() {
         new brls::TapGestureRecognizer(this->btnFavoriteIcon->getParent()));
 
     this->btnSettingIcon->getParent()->registerClickAction([this](...) {
-        auto setting = new PlayerSetting();
-        if (this->isLiveMode) setting->hideSpeedSetting();
-
-        brls::Application::pushActivity(new brls::Activity(setting));
-        GA("open_player_setting")
+        this->openSetting();
         return true;
     });
     this->btnSettingIcon->getParent()->addGestureRecognizer(
@@ -466,6 +462,7 @@ void VideoView::finishSeeking(int seek) {
 VideoView::~VideoView() {
     brls::Logger::debug("trying delete VideoView...");
     brls::cancelDelay(openRetryIter);
+    if (staticImage) nvgDeleteImage(brls::Application::getNVGContext(), staticImage);
     this->unRegisterMpvEvent();
     APP_E->unsubscribe(customEventSubscribeID);
 #ifdef __SWITCH__
@@ -483,6 +480,7 @@ void VideoView::draw(NVGcontext* vg, float x, float y, float width, float height
     bool drawOSD   = current < this->osdLastShowTime;
 
     mpvCore->draw(brls::Rect(x, y, width, height), alpha);
+    this->drawChannelChange(vg, x, y, width, height, alpha);
 
     if (HIGHLIGHT_PROGRESS_BAR && (!drawOSD || is_osd_lock)) {
         drawHighlightProgress(vg, x, y + height, width, alpha);
@@ -540,6 +538,69 @@ void VideoView::draw(NVGcontext* vg, float x, float y, float width, float height
     osdCenterBox2->frame(ctx);
 
     videoProfile->frame(ctx);
+}
+
+void VideoView::showChannelNumber(const std::string& number) {
+    channelNumber  = number.size() < 2 ? "0" + number : number;
+    channelShownAt = brls::getCPUTimeUsec();
+}
+
+void VideoView::drawChannelChange(NVGcontext* vg, float x, float y, float width, float height, float alpha) {
+    if (noSignal) {
+        static const NVGcolor bars[] = {nvgRGB(255, 204, 0), nvgRGB(255, 174, 0), nvgRGB(255, 145, 0),
+                                        nvgRGB(217, 100, 0), nvgRGB(150, 60, 0),  nvgRGB(74, 30, 0)};
+        float barWidth               = width / 6;
+        for (int i = 0; i < 6; i++) {
+            nvgBeginPath(vg);
+            nvgRect(vg, x + i * barWidth, y, barWidth + 1, height);
+            nvgFillColor(vg, nvgTransRGBAf(bars[i], alpha));
+            nvgFill(vg);
+        }
+    }
+
+    constexpr float STATIC_TIME = 0.35f, NUMBER_TIME = 3;
+    if (channelNumber.empty()) return;
+    float seconds = static_cast<float>(brls::getCPUTimeUsec() - channelShownAt) / 1000000;
+    if (seconds > NUMBER_TIME) {
+        channelNumber.clear();
+        return;
+    }
+
+    if (seconds < STATIC_TIME) {
+        constexpr int NOISE_WIDTH = 160, NOISE_HEIGHT = 90, SCALE = 4;
+        if (!staticImage) {
+            // Mostly black with specks of the colors of the app, repeated over the screen
+            static const uint32_t specks[] = {0xFF000000, 0xFF000000, 0xFF000000, 0xFF0A0A0A,
+                                              0xFF00264A, 0xFF004B96, 0xFF0091FF, 0xFF00CCFF};
+            std::vector<uint32_t> noise(NOISE_WIDTH * NOISE_HEIGHT);
+            for (auto& pixel : noise) pixel = specks[std::rand() % 8];
+            staticImage = nvgCreateImageRGBA(vg, NOISE_WIDTH, NOISE_HEIGHT,
+                                             NVG_IMAGE_REPEATX | NVG_IMAGE_REPEATY | NVG_IMAGE_NEAREST,
+                                             reinterpret_cast<const unsigned char*>(noise.data()));
+        }
+        // It moves 15 times a second and fades out: no hard flashes
+        int step       = static_cast<int>(seconds * 15);
+        float offsetX  = static_cast<float>((step * 53) % NOISE_WIDTH * SCALE);
+        float offsetY  = static_cast<float>((step * 37) % NOISE_HEIGHT * SCALE);
+        float strength = 0.75f * (1 - seconds / STATIC_TIME);
+        nvgBeginPath(vg);
+        nvgRect(vg, x, y, width, height);
+        nvgFillPaint(vg, nvgImagePattern(vg, x - offsetX, y - offsetY, NOISE_WIDTH * SCALE, NOISE_HEIGHT * SCALE, 0,
+                                         staticImage, strength * alpha));
+        nvgFill(vg);
+    }
+
+    // Under the button of the settings, which is in the corner while the controls show
+    float fade = std::min(1.0f, (NUMBER_TIME - seconds) / 0.4f) * alpha;
+    nvgFontFaceId(vg, brls::Application::getDefaultFont());
+    nvgFontSize(vg, 96);
+    nvgTextAlign(vg, NVG_ALIGN_RIGHT | NVG_ALIGN_TOP);
+    nvgFontBlur(vg, 5);
+    nvgFillColor(vg, nvgRGBAf(0, 0, 0, fade));
+    nvgText(vg, x + width - 38, y + 84, channelNumber.c_str(), nullptr);
+    nvgFontBlur(vg, 0);
+    nvgFillColor(vg, nvgTransRGBAf(nvgRGB(255, 204, 0), fade));
+    nvgText(vg, x + width - 38, y + 84, channelNumber.c_str(), nullptr);
 }
 
 void VideoView::drawHighlightProgress(NVGcontext* vg, float x, float y, float width, float alpha) {
@@ -613,6 +674,7 @@ void VideoView::setUrl(const std::string& url, int start, int end, const std::ve
     brls::cancelDelay(openRetryIter);
     openRetries  = 0;
     liveDrops    = 0;
+    noSignal     = false;
     lastUrl      = url;
     lastUrlExtra = genExtraUrlParam(start, end, audios);
     mpvCore->setUrl(lastUrl, lastUrlExtra);
@@ -620,6 +682,7 @@ void VideoView::setUrl(const std::string& url, int start, int end, const std::ve
 
 void VideoView::showPlayError() {
     this->hideLoading();
+    noSignal = true;
     this->showOSD(false);
     auto dialog = new brls::Dialog(this->isLiveMode ? "hints/live_error"_i18n : "hints/video_error"_i18n);
     dialog->addButton("hints/back"_i18n,
@@ -636,7 +699,7 @@ void VideoView::reopenLive() {
     }
     liveDrops++;
     brls::Logger::warning("VideoView: live stream closed by the server, reopening ({}/{})", liveDrops, MAX_LIVE_DROPS);
-    this->showLoading();
+    this->showSignalLost(liveDrops, MAX_LIVE_DROPS);
     brls::cancelDelay(openRetryIter);
     ASYNC_RETAIN
     openRetryIter = brls::delay(500 * liveDrops, [ASYNC_TOKEN]() {
@@ -649,6 +712,7 @@ void VideoView::setUrlWithOptions(const std::string& url, const std::string& opt
     brls::cancelDelay(openRetryIter);
     openRetries  = 0;
     liveDrops    = 0;
+    noSignal     = false;
     lastUrl      = url;
     lastUrlExtra = options;
     mpvCore->setUrl(lastUrl, lastUrlExtra);
@@ -771,7 +835,15 @@ void VideoView::toggleOSD() {
     }
 }
 
+void VideoView::showSignalLost(int attempt, int attempts) {
+    this->showLoading();
+    osdMascot->setMood(MascotView::Mood::DIZZY);
+    centerLabel->setText(brls::getStr("tsvitch/player/signal_lost", attempt, attempts));
+    centerLabel->setVisibility(brls::Visibility::VISIBLE);
+}
+
 void VideoView::showLoading() {
+    osdMascot->setMood(MascotView::Mood::SEARCHING);
     centerLabel->setVisibility(brls::Visibility::INVISIBLE);
     osdCenterBox->setVisibility(brls::Visibility::VISIBLE);
 
@@ -938,6 +1010,14 @@ void VideoView::setFavoriteIcon(bool fs) {
 
 void VideoView::setFavoriteCallback(std::function<void(bool)> callback) { this->favoriteCallback = callback; }
 
+void VideoView::openSetting() {
+    auto setting = new PlayerSetting();
+    if (this->isLiveMode) setting->hideSpeedSetting();
+    if (favoriteCallback) setting->showFavorite(isFavorite, [this](bool) { this->toggleFavorite(); });
+    brls::Application::pushActivity(new brls::Activity(setting));
+    GA("open_player_setting")
+}
+
 void VideoView::toggleFavorite() {
     if (favoriteCallback) {
         favoriteCallback(!isFavorite);
@@ -1101,7 +1181,7 @@ void VideoView::registerMpvEvent() {
                     openRetries++;
                     brls::Logger::warning("VideoView: stream failed to open, retry {}/{}", openRetries,
                                           MAX_OPEN_RETRIES);
-                    this->showLoading();
+                    this->showSignalLost(openRetries, MAX_OPEN_RETRIES);
                     brls::cancelDelay(openRetryIter);
                     ASYNC_RETAIN
                     openRetryIter = brls::delay(1500 * openRetries, [ASYNC_TOKEN]() {
@@ -1150,7 +1230,7 @@ void VideoView::registerMpvEvent() {
                 }
                 break;
             case MpvEventEnum::CACHE_SPEED_CHANGE:
-
+                if (osdMascot->getMood() == MascotView::Mood::DIZZY) break;
                 if (this->osdCenterBox->getVisibility() != brls::Visibility::GONE) {
                     if (this->centerLabel->getVisibility() != brls::Visibility::VISIBLE)
                         this->centerLabel->setVisibility(brls::Visibility::VISIBLE);

@@ -60,12 +60,9 @@ private:
 RecyclingGrid::RecyclingGrid() {
     brls::Logger::debug("View RecyclingGrid: create");
 
-    this->hintImage = new brls::Image();
-    this->hintImage->detach();
-    this->hintImage->setImageFromRes("pictures/empty.png");
     this->hintLabel = new brls::Label();
     this->hintLabel->detach();
-    this->hintLabel->setFontSize(14);
+    this->hintLabel->setFontSize(18);
     this->hintLabel->setHorizontalAlign(brls::HorizontalAlign::CENTER);
 
     this->setFocusable(false);
@@ -151,18 +148,6 @@ RecyclingGrid::~RecyclingGrid() {
             brls::Logger::error("RecyclingGrid destructor: exception cleaning queueMap");
         }
         
-        // Safely handle hintImage
-        try {
-            brls::Logger::info("RecyclingGrid: freeing hintImage");
-            if (this->hintImage) {
-                this->hintImage->freeView();
-                this->hintImage = nullptr;
-            }
-            brls::Logger::info("RecyclingGrid: hintImage freed");
-        } catch (...) {
-            brls::Logger::error("RecyclingGrid destructor: exception freeing hintImage");
-        }
-        
         // Safely handle hintLabel
         try {
             brls::Logger::info("RecyclingGrid: freeing hintLabel");
@@ -221,13 +206,14 @@ void RecyclingGrid::draw(NVGcontext* vg, float x, float y, float width, float he
     ScrollingFrame::draw(vg, x, y, width, height, style, ctx);
 
     if (!this->dataSource || this->dataSource->getItemCount() == 0) {
-        if (!this->hintImage) return;
-        float w1 = hintImage->getWidth(), w2 = hintLabel->getWidth();
-        float h1 = hintImage->getHeight(), h2 = hintLabel->getHeight();
-        this->hintImage->setAlpha(this->getAlpha());
-        this->hintImage->draw(vg, x + (width - w1) / 2, y + (height - h1) / 2, w1, h1, style, ctx);
+        if (!this->hintLabel) return;
+        // The mascot with the text under it, centered together
+        float mascotWidth = std::min(170.0f, height / 2), mascotHeight = mascotWidth / 1.2f, space = 26;
+        float w2 = hintLabel->getWidth(), h2 = hintLabel->getHeight();
+        float top = y + (height - mascotHeight - space - h2) / 2;
+        MascotView::paint(vg, x + width / 2, top + mascotHeight / 2, mascotWidth, hintMood, this->getAlpha());
         this->hintLabel->setAlpha(this->getAlpha());
-        this->hintLabel->draw(vg, x + (width - w2) / 2, y + (height + h1) / 2, w2, h2, style, ctx);
+        this->hintLabel->draw(vg, x + (width - w2) / 2, top + mascotHeight + space, w2, h2, style, ctx);
     }
 }
 
@@ -441,13 +427,13 @@ void RecyclingGrid::clearData() {
 }
 
 void RecyclingGrid::setEmpty(std::string msg) {
-    this->hintImage->setImageFromRes("pictures/empty.png");
+    this->hintMood = MascotView::Mood::SLEEPING;
     this->hintLabel->setText(msg);
     this->clearData();
 }
 
 void RecyclingGrid::setError(std::string error) {
-    this->hintImage->setImageFromRes("pictures/net_error.png");
+    this->hintMood = MascotView::Mood::DIZZY;
     this->hintLabel->setText(error);
     this->clearData();
 }

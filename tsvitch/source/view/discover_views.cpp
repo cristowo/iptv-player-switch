@@ -7,6 +7,7 @@
 #include <borealis/core/thread.hpp>
 #include <borealis/core/touch/tap_gesture.hpp>
 
+#include "core/FavoriteManager.hpp"
 #include "utils/image_helper.hpp"
 #include "view/video_card.hpp"
 
@@ -119,6 +120,8 @@ bool PictureSet::draw(NVGcontext* vg, size_t i, float x, float y, float width, f
 
 // DiscoverHero
 
+static void registerFavoriteAction(brls::View* card, brls::View* row, const tsvitch::LiveM3u8& item);
+
 DiscoverHero::DiscoverHero(const tsvitch::discover::Hero& hero, std::function<void(const tsvitch::LiveM3u8&)> open)
     : item(hero.item), backdrop({hero.backdrop}) {
     this->setFocusable(true);
@@ -140,8 +143,9 @@ DiscoverHero::DiscoverHero(const tsvitch::discover::Hero& hero, std::function<vo
     title->setWidth(640);
     auto* meta = makeLabel(17, nvgRGBA(255, 255, 255, 215), hero.meta);
     meta->setMarginTop(8);
-    auto* hint = makeLabel(16, nvgRGBA(255, 255, 255, 190), "  " + "tsvitch/discover/details"_i18n);
+    hint = makeLabel(16, nvgRGBA(255, 255, 255, 190), "");
     hint->setMarginTop(16);
+    this->refreshFavorite();
     this->addView(chip);
     this->addView(title);
     this->addView(meta);
@@ -152,10 +156,33 @@ DiscoverHero::DiscoverHero(const tsvitch::discover::Hero& hero, std::function<vo
         if (open) open(target);
         return true;
     });
+    registerFavoriteAction(this, this, item);
     this->addGestureRecognizer(new brls::TapGestureRecognizer(this));
 }
 
 DiscoverHero::~DiscoverHero() { *alive = false; }
+
+void DiscoverHero::refreshFavorite() {
+    bool favorite = FavoriteManager::get()->isFavorite(item);
+    hint->setText("  " + "tsvitch/discover/details"_i18n + "        " +
+                  (favorite ? "tsvitch/detail/favorite_remove"_i18n : "tsvitch/detail/favorite_add"_i18n));
+}
+
+void refreshDiscoverCards(brls::Box* page) {
+    for (auto* child : page->getChildren()) {
+        if (auto* shelf = dynamic_cast<DiscoverShelfView*>(child)) shelf->refreshCards();
+        if (auto* hero = dynamic_cast<DiscoverHero*>(child)) hero->refreshFavorite();
+    }
+}
+
+/// X on a title: the favorite changes, and its heart on every card of the page (a title can be on several shelves)
+static void registerFavoriteAction(brls::View* card, brls::View* row, const tsvitch::LiveM3u8& item) {
+    card->registerAction("hints/toggle_favorite"_i18n, brls::BUTTON_X, [row, item](brls::View*) {
+        FavoriteManager::get()->toggle(item);
+        refreshDiscoverCards(row->getParent());
+        return true;
+    });
+}
 
 void DiscoverHero::setVisibleOnScreen(bool visible) {
     if (visible)
@@ -378,6 +405,7 @@ void DiscoverShelfView::buildCards() {
                 if (open) open(item);
                 return true;
             });
+            registerFavoriteAction(card, this, item);
             row->addView(card);
         }
     } else {
@@ -433,8 +461,12 @@ brls::View* DiscoverShelfView::getDefaultFocus() {
     return brls::Box::getDefaultFocus();
 }
 
-void DiscoverShelfView::refreshWatchStates() {
+void DiscoverShelfView::refreshCards() {
     if (!row) return;
-    for (auto* child : row->getChildren())
-        if (auto* card = dynamic_cast<RecyclingGridItemLiveVideoCard*>(child)) card->showWatchState();
+    for (auto* child : row->getChildren()) {
+        auto* card = dynamic_cast<RecyclingGridItemLiveVideoCard*>(child);
+        if (!card) continue;
+        card->showWatchState();
+        card->setFavoriteIcon(FavoriteManager::get()->isFavorite(card->getChannel()));
+    }
 }

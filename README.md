@@ -136,9 +136,9 @@ The app is in English by default. The language can be changed in **Settings → 
 |---|---|---|---|
 | A | Open | Play | Play / pause |
 | B | Back | Back | Back |
-| X | Favorite | Favorite | |
+| X | Favorite | Favorite | Settings (favorite, audio, subtitles...) |
 | Y | Search | Mark as watched | Show / hide controls |
-| L / R | Live TV / Movies / Series | Previous / next season | Previous / next channel |
+| L / R | Live TV / Movies / Series | Previous / next season | Previous / next channel; in a series, the previous / next episode (press twice) |
 | ZL | Sort | | |
 | ↑ / ↓ | Move | Move | Next / previous channel (live TV) |
 | ZR | Download | Download | Volume with ↑ / ↓ |

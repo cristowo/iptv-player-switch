@@ -13,11 +13,21 @@
 - The focus goes to the new cards when the focused one goes away. It used to stay in the top left corner.
 - The side menu shows the name of each tab. B goes to it from a list, and asks to exit from there.
 - Sort moved from L to ZL.
+- X adds and removes favorites in Discover too, also on its big picture.
 - A card shows its heart as soon as the favorite is changed in the detail screen.
 
 ### Player
 - Up and Down change the channel of live TV, like L and R (ZR + Up/Down is still the volume). The name of the channel
   shows on the change.
+- R and L change the episode of a series: the first press shows which one, the second one opens it.
+- X opens and closes the settings of the player. Favorite is the first option there, and the heart of the controls stays.
+
+### The little TV
+- The TV with antennas of the icon is now a character: it looks for the signal while something loads, sleeps in the
+  empty tabs, gets dizzy when a channel or a list fails and smiles on the first start. New icon with it.
+- Changing the channel shows its number and a short burst of static, like an old TV. Color bars when it does not open.
+- A channel that is lost says so, with the number of the try.
+- Favorites explains how to add one while it is empty.
 
 ### Look
 - Black background, orange for what is chosen, yellow for the focus and the values. Dark is the default theme.

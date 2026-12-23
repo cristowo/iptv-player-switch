@@ -51,8 +51,12 @@ public:
 
     void setVisibleOnScreen(bool visible);
 
+    /// Its line of buttons says whether X adds or removes the favorite
+    void refreshFavorite();
+
 private:
     tsvitch::LiveM3u8 item;
+    brls::Label* hint = nullptr;
     PictureSet backdrop;
     std::shared_ptr<bool> alive = std::make_shared<bool>(true);
     bool pendingChange          = false;
@@ -127,8 +131,8 @@ public:
 
     brls::View* getDefaultFocus() override;
 
-    /// The watched marks and bars of its cards again (after a detail screen)
-    void refreshWatchStates();
+    /// The watched marks, bars and hearts of its cards again (after a detail screen)
+    void refreshCards();
 
     const std::string& shelfId() const { return shelf.id; }
 
@@ -147,3 +151,6 @@ private:
     bool pendingChange              = false;
     std::shared_ptr<bool> alive     = std::make_shared<bool>(true);
 };
+
+/// The marks and hearts of every shelf and of the big picture of a page
+void refreshDiscoverCards(brls::Box* page);

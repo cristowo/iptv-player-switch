@@ -46,6 +46,7 @@ public:
 
     // Plays another item of the list (next/previous buttons, next episode)
     void switchTo(size_t index);
+    void showChannelNumber();
 
     /// Index, in the list given to the player, of the item that played last (the list focuses it again)
     static size_t lastPlayedIndex() { return lastIndex; }
@@ -91,6 +92,9 @@ protected:
     // For the video that plays: the next episode was offered, where its credits start (-1: not known yet),
     // it was marked watched while playing
     bool nextOffered   = false;
+    // The episode that a second press of R or L opens
+    size_t episodeAsked      = SIZE_MAX;
+    brls::Time episodeAskedAt = 0;
     double creditsAt   = -1;
     bool markedWatched = false;
     // True while the next episode question is on the screen

@@ -292,6 +292,7 @@
       "settings": "Ayarlar"
     },
     "search_all": "Tüm listeler",
+    "favorites_empty": "Favorilerin burada olacak. Eklemek için bir kanal, film veya dizide X tuşuna bas.",
     "setup_title": "TV listeni ekle",
     "setup_text": "Ayarlar > IPTV bölümünde Xtream Codes hesabını veya M3U listenin adresini gir.",
     "setup_button": "Ayarları aç",
@@ -548,6 +549,7 @@
       "sub_delay": "Altyazı gecikmesi",
       "seconds": "{} sn"
     },
+    "signal_lost": "Sinyal kesildi. Yeniden deneniyor ({}/{})",
     "next_episode": {
       "title": "Sıradaki bölüm",
       "countdown": "{} saniye içinde başlıyor",
@@ -559,6 +561,8 @@
     },
     "hint": {
       "channels": "{}  Önceki kanal      {}  Sonraki kanal",
+      "episodes": "{}  Önceki bölüm      {}  Sonraki bölüm",
+      "episode_again": "Tekrar {} tuşuna bas: {}",
       "seek": "{} {}  10 sn geri / ileri"
     }
   },

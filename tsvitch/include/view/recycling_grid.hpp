@@ -5,6 +5,8 @@
 #include <borealis/core/bind.hpp>
 #include <borealis/views/scrolling_frame.hpp>
 
+#include "view/mascot.hpp"
+
 namespace brls {
 class Label;
 class Image;
@@ -154,7 +156,7 @@ private:
     std::function<void()> refreshAction    = nullptr;
 
     RecyclingGridContentBox* contentBox = nullptr;
-    brls::Image* hintImage;
+    MascotView::Mood hintMood = MascotView::Mood::SLEEPING;
     brls::Label* hintLabel;
 
     brls::Rect renderedFrame;

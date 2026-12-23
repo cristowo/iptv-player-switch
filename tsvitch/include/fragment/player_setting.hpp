@@ -38,6 +38,9 @@ public:
     // Audio language and subtitle pickers, filled from the tracks of the playing file
     void setupTrackSetting();
 
+    // First in the panel: what is playing is a favorite or not
+    void showFavorite(bool favorite, const std::function<void(bool)>& onChange);
+
     // 0.25x to 2x like YouTube; the speed stays while the player is open (the next episode too)
     void setupSpeedSetting();
 
@@ -49,7 +52,7 @@ private:
     BRLS_BIND(brls::ScrollingFrame, settings, "player/settings");
     BRLS_BIND(brls::Box, cancel, "player/cancel");
 
-    BRLS_BIND(brls::Box, speedBox, "setting/speed/box");
+    BRLS_BIND(brls::BooleanCell, btnFavorite, "setting/favorite");
     BRLS_BIND(TsVitchSelectorCell, btnSpeed, "setting/speed");
     BRLS_BIND(brls::DetailCell, btnAudioTrack, "setting/tracks/audio");
     BRLS_BIND(brls::DetailCell, btnSubtitleTrack, "setting/tracks/sub");
