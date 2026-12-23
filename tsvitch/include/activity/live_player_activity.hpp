@@ -57,7 +57,7 @@ public:
 
 protected:
     // Remembers where a movie or episode was left; one watched to the end starts from the beginning again
-    void savePlaybackPosition();
+    void savePlaybackPosition(bool background = false);
 
     void onMpvEvent(MpvEventEnum event);
 
@@ -97,6 +97,8 @@ protected:
     brls::Time episodeAskedAt = 0;
     double creditsAt   = -1;
     bool markedWatched = false;
+    // The second of the video saved last; -1 until the video is loaded
+    double savedAt = -1;
     // True while the next episode question is on the screen
     std::shared_ptr<bool> nextDialogOpen;
 

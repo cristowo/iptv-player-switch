@@ -1,3 +1,4 @@
+#include <array>
 #include <cstdlib>
 #include <fmt/format.h>
 #include <cpr/cpr.h>
@@ -58,18 +59,15 @@ std::string APPVersion::getPlatform() {
 std::string APPVersion::getPackageName() { return std::string{STR(BUILD_PACKAGE_NAME)}; }
 
 bool APPVersion::needUpdate(std::string latestVersion) {
-    if (latestVersion.length() < 5) brls::Application::quit();
-    if (latestVersion[0] == 'v') latestVersion = latestVersion.substr(1, latestVersion.length() - 1);
+    if (!latestVersion.empty() && latestVersion[0] == 'v') latestVersion = latestVersion.substr(1, latestVersion.length() - 1);
     std::vector<std::string> v;
     pystring::split(latestVersion, v, ".");
     if (v.size() < 3) {
         brls::Logger::error("Cannot parse version info: {}", latestVersion);
         return false;
     }
-    if (atoi(v[0].c_str()) > major) return true;
-    if (atoi(v[1].c_str()) > minor) return true;
-    if (atoi(v[2].c_str()) > revision) return true;
-    return false;
+    return std::array<int, 3>{atoi(v[0].c_str()), atoi(v[1].c_str()), atoi(v[2].c_str())} >
+           std::array<int, 3>{major, minor, revision};
 }
 
 void APPVersion::checkUpdate(int delay, bool showUpToDateDialog) {
@@ -89,6 +87,11 @@ void APPVersion::checkUpdate(int delay, bool showUpToDateDialog) {
                             auto msg = res.at("message").get<std::string>();
                             brls::sync([msg]() { brls::Application::notify(msg); });
                         }
+                        return;
+                    }
+                    if (r.status_code == 404) {  // nothing was released yet
+                        if (showUpToDateDialog)
+                            brls::sync([]() { brls::Application::notify("tsvitch/setting/tools/others/up2date"_i18n); });
                         return;
                     }
                     if (r.status_code != 200 || r.text.empty()) {

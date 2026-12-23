@@ -72,7 +72,7 @@ LatestUpdate::LatestUpdate(const ReleaseNote& info) {
     brls::Logger::debug("Fragment LatestUpdate: create");
 
     header->setText(info.name);
-    subtitle->setText(fmt::format("A new version has been released, your current version is: {}", APPVersion::instance().git_tag));  author->setUserInfo(info.author.avatar_url, info.author.login, info.published_at);
+    subtitle->setText(fmt::format("A new version has been released, your current version is: {}", "v" + APPVersion::instance().getVersionStr()));  author->setUserInfo(info.author.avatar_url, info.author.login, info.published_at);
 
     SHOW_REACTION("👍", info.reactions.plus_one);
     SHOW_REACTION("😀", info.reactions.laugh);

@@ -113,7 +113,7 @@ Discover tab shows a frame of *Sintel*.
 
 ## Installation
 
-1. Download `iptv-player.nro` from the [latest release](https://github.com/murat303/iptv-player/releases/latest).
+1. Download `iptv-player.nro` from the [latest release](https://github.com/cristowo/iptv-player-switch/releases).
 2. Copy it to the SD card as `/switch/iptv-player/iptv-player.nro`.
 3. Start it from the Homebrew Menu or a launcher such as Sphaira.
 
@@ -161,7 +161,7 @@ TsVitch keeps its own files. Videos downloaded with TsVitch stay in its folder a
 The Nintendo Switch build needs [Docker](https://www.docker.com/):
 
 ```bash
-git clone --recursive https://github.com/murat303/iptv-player
+git clone --recursive https://github.com/cristowo/iptv-player-switch iptv-player
 cd iptv-player
 docker run --rm -v "$PWD:/data" devkitpro/devkita64 bash /data/scripts/build_switch.sh
 ```
@@ -177,7 +177,8 @@ Only the Nintendo Switch version is maintained. The files for the other platform
 
 ## Credits
 
-IPTV Player is a modified version of **[TsVitch](https://github.com/giovannimirulla/TsVitch)** by giovannimirulla,
+This is a modified version of **[IPTV Player](https://github.com/murat303/iptv-player)** by murat303, which is a
+modified version of **[TsVitch](https://github.com/giovannimirulla/TsVitch)** by giovannimirulla,
 with the Xtream movies and series support of **[ratk](https://github.com/ratk/TsVitch)**. TsVitch is based on
 **[wiliwili](https://github.com/xfangfang/wiliwili)** by xfangfang.
 
@@ -208,7 +209,7 @@ content that you are allowed to watch. IPTV Player is not affiliated with Ninten
 IPTV Player, Nintendo Switch'te (homebrew) kendi IPTV aboneliğinin canlı kanallarını, filmlerini ve dizilerini
 izlemeni sağlar. Xtream Codes hesaplarıyla ve M3U / M3U8 listeleriyle çalışır; içinde hiçbir kanal, liste ya da hesap yoktur.
 
-**Kurulum:** [Son sürümden](https://github.com/murat303/iptv-player/releases/latest) `iptv-player.nro` dosyasını indir ve
+**Kurulum:** [Son sürümden](https://github.com/cristowo/iptv-player-switch/releases) `iptv-player.nro` dosyasını indir ve
 SD kartta `/switch/iptv-player/` klasörüne kopyala. Homebrew menüsünden ya da Sphaira'dan aç.
 
 **İlk açılış:** Ayarlar → IPTV bölümünden Xtream Codes ya da M3U8 seç ve hesap bilgilerini gir.

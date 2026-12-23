@@ -1,7 +1,7 @@
 {
   "title": "IPTV Player",
-  "github": "https://github.com/murat303/iptv-player",
-  "github_release": "https://github.com/murat303/iptv-player/releases/latest",
+  "github": "https://github.com/cristowo/iptv-player-switch",
+  "github_release": "https://github.com/cristowo/iptv-player-switch/releases/latest",
   "setting": {
     "quit_hint": "Stai per uscire dall'applicazione. Le impostazioni avranno effetto dopo il prossimo avvio",
     "app": {
@@ -156,7 +156,7 @@
       "author_header": "Intervento dell'autore",
       "author": "Quanto è bello guardare la TV in bagno",
       "contrib_header": "Contribuzione e Sponsor",
-      "contrib_text": "IPTV Player è open source (GPL-3.0). Segnalazioni di bug e suggerimenti sono benvenuti su GitHub: github.com/murat303/iptv-player",
+      "contrib_text": "IPTV Player è open source (GPL-3.0). Segnalazioni di bug e suggerimenti sono benvenuti su GitHub: github.com/cristowo/iptv-player-switch. Basato su IPTV Player di murat303",
       "contributors_header": "Contributori",
       "sponsors_header": "Sponsor",
       "sponsor_qr": "Diventa Sponsor",
@@ -164,7 +164,7 @@
       "credits_header": "Basato su",
       "credits": "TsVitch di giovannimirulla, supporto a film e serie Xtream di ratk, wiliwili di xfangfang e la libreria grafica borealis.",
       "license_header": "Licenza",
-      "license": "GPL-3.0: software libero, fornito senza alcuna garanzia. Codice sorgente: github.com/murat303/iptv-player",
+      "license": "GPL-3.0: software libero, fornito senza alcuna garanzia. Codice sorgente: github.com/cristowo/iptv-player-switch",
       "data_header": "Dati",
       "data": "Dati di film e serie della scheda Scopri: TMDB (themoviedb.org), premiati: Wikidata. Questo prodotto usa l'API di TMDB ma non è approvato né certificato da TMDB."
     },

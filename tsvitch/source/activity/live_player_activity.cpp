@@ -1,3 +1,4 @@
+#include <cmath>
 #include <borealis/core/thread.hpp>
 #include <borealis/views/dialog.hpp>
 #include <borealis/views/label.hpp>
@@ -325,6 +326,7 @@ void LiveActivity::onMpvEvent(MpvEventEnum event) {
     // A movie or episode continues where it was left
     if (!tsvitch::isLiveStream(liveData.url, liveData.title)) {
         int64_t savedPosition = tsvitch::PlaybackPositionManager::getPosition(liveData.url);
+        savedAt               = static_cast<double>(savedPosition);
         if (savedPosition > 0) {
             MPVCore::instance().seek(savedPosition);
             brls::Logger::info("LiveActivity: Restored playback position to {} seconds", savedPosition);
@@ -343,6 +345,7 @@ void LiveActivity::switchTo(size_t index) {
     nextOffered         = false;
     creditsAt           = -1;
     markedWatched       = false;
+    savedAt             = -1;
     this->video->setTitle(liveData.title);
     this->showChannelNumber();
     this->video->setFavoriteIcon(FavoriteManager::get()->isFavorite(liveData));
@@ -373,7 +376,7 @@ bool LiveActivity::currentProgress(double& position, double& duration) {
     return position > 0 && duration > 0;
 }
 
-void LiveActivity::savePlaybackPosition() {
+void LiveActivity::savePlaybackPosition(bool background) {
     if (tsvitch::isLiveStream(liveData.url, liveData.title)) return;
     double time = 0, length = 0;
     if (!this->currentProgress(time, length)) return;
@@ -390,7 +393,7 @@ void LiveActivity::savePlaybackPosition() {
         return;
     }
     // Some of it is left: it resumes there, also when it already counts as watched
-    tsvitch::PlaybackPositionManager::savePosition(liveData.url, position, duration);
+    tsvitch::PlaybackPositionManager::savePosition(liveData.url, position, duration, background);
     if (mostly) tsvitch::WatchedManager::setWatched(liveData.url, true, false);
 }
 
@@ -409,6 +412,11 @@ void LiveActivity::onProgress() {
     if (this->isAd || tsvitch::isLiveStream(liveData.url, liveData.title)) return;
     double position = 0, duration = 0;
     if (!this->currentProgress(position, duration)) return;
+    // Every half minute played (or after a jump), so a console that turns off loses little
+    if (savedAt >= 0 && std::abs(position - savedAt) >= 30) {
+        savedAt = position;
+        this->savePlaybackPosition(true);
+    }
     // Most of it was played: watched (where it is left is decided when the player is left)
     if (!markedWatched && position >= duration * tsvitch::WatchedManager::THRESHOLD) {
         markedWatched = true;

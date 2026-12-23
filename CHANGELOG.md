@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased - stage 2: simpler home, black theme
+## 2.0.0 (not released yet) - stage 2: simpler home, black theme
 
 ### Home
 - The app opens in the list, without the screen with three cards before it. The chips Live TV, Movies and Series
@@ -20,6 +20,7 @@
 - Up and Down change the channel of live TV, like L and R (ZR + Up/Down is still the volume). The name of the channel
   shows on the change.
 - R and L change the episode of a series: the first press shows which one, the second one opens it.
+- The position of a movie or episode is saved every half minute, not only on leaving the player.
 - X opens and closes the settings of the player. Favorite is the first option there, and the heart of the controls stays.
 
 ### The little TV
@@ -36,10 +37,12 @@
 - Settings > Image: the pictures on the SD card can be turned off, which also deletes them.
 
 ### Fixed
+- The update notice (still off in the builds, `DISABLE_UPDATE_CHECK`) looks at the releases of this repository, compares the numbers in order (2.0.0 is newer than 1.4.0)
+  and no longer closes the app when a release has a short name like "v2.0".
 - The app closed when the first picture was loaded on the Switch (only in builds of stage 1).
 - The deko3d version cleared the screen with the colour of the dialogs (`patches/borealis-clear-color.patch`).
 
-## Unreleased - stage 1: speed, memory and stability
+## 2.0.0 (not released yet) - stage 1: speed, memory and stability
 
 Numbers: desktop build against a simulated provider (`tests/provider/mock.py`), before -> after.
 

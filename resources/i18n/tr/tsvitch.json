@@ -1,7 +1,7 @@
 {
   "title": "IPTV Player",
-  "github": "https://github.com/murat303/iptv-player",
-  "github_release": "https://github.com/murat303/iptv-player/releases/latest",
+  "github": "https://github.com/cristowo/iptv-player-switch",
+  "github_release": "https://github.com/cristowo/iptv-player-switch/releases/latest",
   "setting": {
     "quit_hint": "Uygulamadan çıkılacak. Ayarlar bir sonraki açılışta geçerli olur",
     "app": {
@@ -156,7 +156,7 @@
       "author_header": "Yazarın notu",
       "author": "How nice it is to watch TV in the bathroom",
       "contrib_header": "Katkı ve destek",
-      "contrib_text": "IPTV Player açık kaynaklıdır (GPL-3.0). Hata bildirimlerini ve önerileri GitHub'a yazabilirsin: github.com/murat303/iptv-player",
+      "contrib_text": "IPTV Player açık kaynaklıdır (GPL-3.0). Hata bildirimlerini ve önerileri GitHub'a yazabilirsin: github.com/cristowo/iptv-player-switch. murat303'ün IPTV Player uygulamasına dayanır",
       "contributors_header": "Katkıda bulunanlar",
       "sponsors_header": "Destekçiler",
       "sponsor_qr": "Destekçi ol",
@@ -164,7 +164,7 @@
       "credits_header": "Temel aldığı projeler",
       "credits": "giovannimirulla'nın TsVitch uygulaması, ratk'ın Xtream film/dizi desteği, xfangfang'ın wiliwili uygulaması ve borealis arayüz kitaplığı.",
       "license_header": "Lisans",
-      "license": "GPL-3.0: özgür yazılımdır ve hiçbir garanti verilmez. Kaynak kodu: github.com/murat303/iptv-player",
+      "license": "GPL-3.0: özgür yazılımdır ve hiçbir garanti verilmez. Kaynak kodu: github.com/cristowo/iptv-player-switch",
       "data_header": "Veriler",
       "data": "Keşfet sekmesinin film ve dizi bilgileri: TMDB (themoviedb.org), ödüllüler: Wikidata. Bu ürün TMDB API'sini kullanır ancak TMDB tarafından onaylanmamış veya sertifikalandırılmamıştır."
     },
